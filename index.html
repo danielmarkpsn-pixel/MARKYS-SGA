@@ -750,17 +750,6 @@ function showReceptionFicha(p){
  const safe=value=>String(value??"").replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));
  w.document.write("<!doctype html><html lang='pt-BR'><head><meta charset='utf-8'><title>Ficha - "+safe(p.name||"Paciente")+"</title><style>@page{size:A4 portrait;margin:18mm}body{font:15px Arial;color:#20313a;line-height:1.6}h1{color:#102a56}section{border:1px solid #dce5e9;border-radius:10px;padding:20px;white-space:pre-line}</style></head><body><button onclick='print()'>Imprimir / Salvar em PDF</button><h1>MARKYS SGA — Ficha do paciente</h1><section>"+safe(content)+"</section>
 
-<style id="reception-eight-module-panels">
-.reception-control-panel{min-width:0;width:100%}
-.reception-control-panel[hidden]{display:none!important}
-.reception-control-panel .voicebox{margin:0!important;padding:18px!important;border:1px solid var(--line)!important;border-radius:12px!important;background:#f7faff!important;color:var(--text)!important}
-.reception-control-panel .voicebox strong{display:block;color:#102a56!important;font-size:15px!important;margin-bottom:6px}
-.reception-control-panel .voicebox p{color:var(--muted)!important;font-size:12px!important;line-height:1.5!important}
-.reception-control-panel .voicebox select{width:100%;min-height:36px;border:1px solid #cbd9df;border-radius:9px;padding:8px 10px;background:#fff;color:var(--text);font:12px "Segoe UI",Arial}
-.reception-control-panel .voice-note{color:var(--muted)!important;line-height:1.5}
-.reception-control-panel #slideshowFileList{overflow-wrap:anywhere}
-.reception-control-panel #slideshowFiles{max-width:100%}
-</style>
 </body></html>");
  w.document.close();
 }
@@ -979,5 +968,74 @@ main{padding:15px clamp(12px,2.5vw,26px) 30px!important}
 .reception-nav-btn{pointer-events:auto!important;position:relative;z-index:2;cursor:pointer!important}
 .reception-nav-btn img,.reception-nav-btn span{pointer-events:none}
 </style>
-dy>
+<style id="reception-eight-module-panels">
+.reception-control-panel{min-width:0;width:100%}
+.reception-control-panel[hidden]{display:none!important}
+.reception-control-panel .voicebox{margin:0!important;padding:18px!important;border:1px solid var(--line)!important;border-radius:12px!important;background:#f7faff!important;color:var(--text)!important}
+.reception-control-panel .voicebox strong{display:block;color:#102a56!important;font-size:15px!important;margin-bottom:6px}
+.reception-control-panel .voicebox p{color:var(--muted)!important;font-size:12px!important;line-height:1.5!important}
+.reception-control-panel .voicebox select{width:100%;min-height:36px;border:1px solid #cbd9df;border-radius:9px;padding:8px 10px;background:#fff;color:var(--text);font:12px "Segoe UI",Arial}
+.reception-control-panel .voice-note{color:var(--muted)!important;line-height:1.5}
+.reception-control-panel #slideshowFileList{overflow-wrap:anywhere}
+.reception-control-panel #slideshowFiles{max-width:100%}
+</style>
+<script id="reception-navigation-repair">
+(function(){
+ const form=document.getElementById("patientForm");
+ const layout=document.querySelector(".reception-layout");
+ const workspace=document.querySelector(".reception-workspace");
+ const title=document.getElementById("receptionWorkspaceTitle");
+ if(!form||!layout||!workspace)return;
+ const panels=[...form.querySelectorAll("[data-reception-control]")];
+ panels.forEach(panel=>workspace.insertBefore(panel,form.nextSibling));
+ const menuButtons=[...document.querySelectorAll(".reception-nav-btn[data-open-module]")];
+ const edit=document.getElementById("editPatientModule");
+ function activate(name,toggle){
+  const current=layout.dataset.activeModule;
+  const isOpen=layout.classList.contains("panel-open");
+  if(toggle&&isOpen&&current===name){
+   layout.classList.remove("panel-open");
+   delete layout.dataset.activeModule;
+   menuButtons.forEach(b=>b.classList.remove("active"));
+   form.querySelectorAll(".reception-module").forEach(m=>{m.style.display="none";m.open=false;});
+   panels.forEach(p=>p.hidden=true);
+   delete form.dataset.active;
+   if(edit)edit.hidden=true;
+   return;
+  }
+  layout.classList.add("panel-open");
+  layout.dataset.activeModule=name;
+  form.dataset.active=name;
+  menuButtons.forEach(b=>b.classList.toggle("active",b.dataset.openModule===name));
+  form.querySelectorAll(".reception-module").forEach(m=>{
+   const active=m.dataset.module===name;
+   m.style.display=active?"block":"none";
+   if(active)m.open=true;
+  });
+  panels.forEach(p=>p.hidden=p.dataset.receptionControl!==name);
+  if(edit)edit.hidden=name!=="editar";
+  if(name==="editar"&&typeof window.refreshEditPatientOptions==="function")window.refreshEditPatientOptions();
+  const labels={cadastro:"Cadastrar Paciente",editar:"Editar Pacientes","tipo-exame":"Tipo de Exame",salas:"Salas / Atendimentos",exames:"Exames Específicos",dashboard:"Fichas / Dashboard",voice:"Chamador de Voz",media:"Mídia da Sala"};
+  if(title)title.textContent=labels[name]||"Recepção";
+ }
+ document.addEventListener("click",function(event){
+  const button=event.target.closest(".reception-nav-btn[data-open-module]");
+  if(!button)return;
+  event.preventDefault();
+  event.stopPropagation();
+  event.stopImmediatePropagation();
+  activate(button.dataset.openModule,true);
+ },true);
+ panels.forEach(panel=>panel.hidden=true);
+ if(edit)edit.hidden=true;
+})();
+</script>
+<style id="reception-navigation-repair-style">
+.reception-layout.panel-open{grid-template-columns:minmax(230px,17%) minmax(0,1fr)!important}
+.reception-control-panel{display:block;width:100%;min-width:0}
+.reception-control-panel[hidden]{display:none!important}
+.reception-nav-btn{pointer-events:auto!important;position:relative;z-index:2;cursor:pointer!important}
+.reception-nav-btn img,.reception-nav-btn span{pointer-events:none}
+</style>
+</body>
 </html>
