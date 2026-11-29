@@ -652,6 +652,17 @@ function fillVoices(){
  $("voiceStatus").textContent=preferred?"Voz automática selecionada: "+preferred.name+". A naturalidade depende das vozes instaladas no Chrome/Windows.":"Nenhuma voz em português detectada. Verifique as vozes de fala do Windows.";
 }
 $("voiceSelect").addEventListener("change",()=>{const voice=choosePortugueseFemaleVoice();$("voiceStatus").textContent=voice?"Voz escolhida: "+voice.name+". Clique em “Testar voz” para ouvir.":"Nenhuma voz compatível encontrada.";});
+const testVoiceButton=$("testVoice");
+if(testVoiceButton)testVoiceButton.addEventListener("click",()=>{
+ const demo="Esta é uma demonstração do chamador de voz do MARKYS SGA. Aguardando chamadas de pacientes.";
+ lastAnnouncement=demo;
+ speakFavmed(demo,false,false);
+});
+const repeatLastButton=$("repeatLast");
+if(repeatLastButton)repeatLastButton.addEventListener("click",()=>{
+ if(!lastAnnouncement){notify("Ainda não há uma chamada para repetir.");return;}
+ speakFavmed(lastAnnouncement,true,false);
+});
 
  $("patientForm").addEventListener("submit",async e=>{e.preventDefault();const form=$("patientForm"),openFor=el=>{const d=el.closest("details");if(d)d.open=true;el.focus();};for(const id of ["patientName","patientCpf","patientBirth","patientInsurance","patientJob"]){const el=$(id);if(!el.value.trim()){openFor(el);notify("Preencha todos os dados obrigatórios do cadastro.");return;}}const name=$("patientName").value.trim().toLocaleUpperCase("pt-BR"),rooms=Array.from(document.querySelectorAll('input[name="rooms"]:checked')).map(x=>x.value),services=rooms.map(serviceForRoom).filter(Boolean),examTypes=Array.from(document.querySelectorAll('input[name="examTypes"]:checked')).map(x=>x.value);if(!examTypes.length){openFor(document.querySelector('input[name="examTypes"]'));notify("Selecione o tipo de exame/atendimento.");return;}if(!rooms.length||services.length!==rooms.length){openFor(document.querySelector('input[name="rooms"]'));notify("Marque pelo menos uma sala.");return;}const examsByRoom={};for(const room of rooms){examsByRoom[room]=Array.from(document.querySelectorAll('input[name="examCatalogChoice"]:checked')).filter(x=>x.dataset.room===room).map(x=>x.value);if(!examsByRoom[room].length){notify("Selecione pelo menos um exame para "+room+".");return;}}if(patientSubmissionInProgress)return;patientSubmissionInProgress=true;const submitButtons=Array.from(form.querySelectorAll('button[type="submit"],input[type="submit"]'));submitButtons.forEach(button=>button.disabled=true);const releaseSubmission=()=>{patientSubmissionInProgress=false;submitButtons.forEach(button=>button.disabled=false);};const now=Date.now(),dt=new Date(now),id=String(now)+Math.random().toString(16).slice(2,6),file=$("patientPdf").files&&$("patientPdf").files[0];let documentInfo=null;if(file){if(!/\.pdf$/i.test(file.name)||(file.type&&file.type!=="application/pdf")||file.size>((window.MARKYS_CLOUD&&!window.MARKYS_LOCAL_MODE&&!serverMode)?50:10)*1024*1024){releaseSubmission();notify("Anexe um PDF válido dentro do limite de "+((window.MARKYS_CLOUD&&!window.MARKYS_LOCAL_MODE&&!serverMode)?"50 MB":"10 MB")+".");return;}try{
  if(window.MARKYS_CLOUD&&!window.MARKYS_LOCAL_MODE&&!serverMode) documentInfo=await window.MARKYS_CLOUD.uploadPatientDocument(id,file);
