@@ -894,12 +894,12 @@ if(publicMode){
 #patientForm[data-active="exames"] #registerPatientSubmit{display:block!important;margin-top:12px}
 </style><style id="markys-blue-gradient-and-compact-menu">
 :root{--teal:#173b73;--teal2:#102a56}
-body{background-color:#f3f6fb!important;background-image:linear-gradient(180deg,#dce9fb 0%,#eaf1fb 18%,#f3f6fb 46%,#f5f7fa 100%)!important;background-attachment:fixed!important}
+body{background-color:#f3f6fb!important;background-image:linear-gradient(0deg,#dce9fb 0%,#eaf1fb 18%,#f3f6fb 46%,#f5f7fa 100%)!important;background-attachment:fixed!important}
 .eyebrow{color:#173b73!important}.localtag{border-color:#b9cbed!important;background:#eaf2ff!important;color:#173b73!important}
 .reception-nav{gap:6px!important;margin:12px 0 16px!important}
 .reception-nav-btn{display:flex!important;align-items:center!important;gap:9px!important;text-align:left!important;padding:7px 9px!important;min-height:38px!important;border:1px solid #d5e0ec!important;border-radius:9px!important;background:#f7faff!important;color:#29415f!important;font-size:11.5px!important;font-weight:650!important;line-height:1.2!important;transition:background .15s,border-color .15s,color .15s,box-shadow .15s!important}
 .reception-nav-btn:hover{background:#edf4ff!important;border-color:#a9c2e4!important}
-.reception-nav-btn.active{background:linear-gradient(110deg,#102a56,#24569a)!important;border-color:#173b73!important;color:#fff!important;box-shadow:0 4px 12px #173b7324!important}
+.reception-nav-btn.active{background:linear-gradient(0deg,#102a56,#24569a)!important;border-color:#173b73!important;color:#fff!important;box-shadow:0 4px 12px #173b7324!important}
 .reception-nav-icon{display:block!important;width:21px!important;height:21px!important;max-width:21px!important;max-height:21px!important;flex:0 0 21px!important;stroke:currentColor!important}
 .reception-nav-btn span{display:block!important;min-width:0!important;line-height:1.2!important;font-size:11.5px!important}
 .reception-sidebar{padding:14px!important}
@@ -917,5 +917,67 @@ main{padding:15px clamp(12px,2.5vw,26px) 30px!important}
 .stat span{font-size:10.5px!important}.stat strong{font-size:21px!important;margin-top:2px!important}
 @media(max-width:760px){header{padding:10px 12px!important}.brand-logo{width:36px!important;height:36px!important;flex-basis:36px!important}.hero-actions{width:100%}.hero-actions .btn{flex:1 1 auto}.reception-nav-btn{min-height:36px!important;padding:6px 8px!important}.reception-nav-icon{width:19px!important;height:19px!important;max-width:19px!important;max-height:19px!important;flex-basis:19px!important}}
 </style>
-</body>
+</bo<script id="reception-navigation-repair">
+(function(){
+ const form=document.getElementById("patientForm");
+ const layout=document.querySelector(".reception-layout");
+ const workspace=document.querySelector(".reception-workspace");
+ const title=document.getElementById("receptionWorkspaceTitle");
+ if(!form||!layout||!workspace)return;
+ // Os painéis independentes não devem ficar dentro do formulário de cadastro.
+ const panels=[...form.querySelectorAll("[data-reception-control]")];
+ panels.forEach(panel=>workspace.insertBefore(panel,form.nextSibling));
+ const menuButtons=[...document.querySelectorAll(".reception-nav-btn[data-open-module]")];
+ const edit=document.getElementById("editPatientModule");
+ function activate(name,toggle){
+  const current=layout.dataset.activeModule;
+  const isOpen=layout.classList.contains("panel-open");
+  if(toggle&&isOpen&&current===name){
+   layout.classList.remove("panel-open");
+   delete layout.dataset.activeModule;
+   menuButtons.forEach(b=>b.classList.remove("active"));
+   form.querySelectorAll(".reception-module").forEach(m=>{m.style.display="none";m.open=false;});
+   panels.forEach(p=>p.hidden=true);
+   delete form.dataset.active;
+   if(edit)edit.hidden=true;
+   return;
+  }
+  layout.classList.add("panel-open");
+  layout.dataset.activeModule=name;
+  form.dataset.active=name;
+  menuButtons.forEach(b=>b.classList.toggle("active",b.dataset.openModule===name));
+  form.querySelectorAll(".reception-module").forEach(m=>{
+   const active=m.dataset.module===name;
+   m.style.display=active?"block":"none";
+   if(active)m.open=true;
+  });
+  panels.forEach(p=>p.hidden=p.dataset.receptionControl!==name);
+  if(edit)edit.hidden=name!=="editar";
+  if(name==="editar"&&typeof window.refreshEditPatientOptions==="function")window.refreshEditPatientOptions();
+  const labels={cadastro:"Cadastrar Paciente",editar:"Editar Pacientes","tipo-exame":"Tipo de Exame",salas:"Salas / Atendimentos",exames:"Exames Específicos",dashboard:"Fichas / Dashboard",voice:"Chamador de Voz",media:"Mídia da Sala"};
+  if(title)title.textContent=labels[name]||"Recepção";
+ }
+ // Captura antes de listeners antigos para impedir ações duplicadas ou handlers obsoletos.
+ document.addEventListener("click",function(event){
+  const button=event.target.closest(".reception-nav-btn[data-open-module]");
+  if(!button)return;
+  event.preventDefault();
+  event.stopPropagation();
+  event.stopImmediatePropagation();
+  activate(button.dataset.openModule,true);
+ },true);
+ // Garante que os três painéis extras iniciem fechados e sem interferir no submit do cadastro.
+ panels.forEach(panel=>panel.hidden=true);
+ if(edit)edit.hidden=true;
+})();
+</script>
+<style id="reception-navigation-repair-style">
+.reception-layout.panel-open{grid-template-columns:minmax(230px,17%) minmax(0,1fr)!important}
+.reception-control-panel{display:block;width:100%;min-width:0}
+.reception-control-panel[hidden]{display:none!important}
+.reception-control-panel .voicebox{margin:0!important}
+.reception-nav-btn{pointer-events:auto!important;position:relative;z-index:2;cursor:pointer!important}
+.reception-nav-btn img,.reception-nav-btn span{pointer-events:none}
+</style>
+dy>
 </html>
