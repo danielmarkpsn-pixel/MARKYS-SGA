@@ -733,31 +733,7 @@ function showReceptionFicha(p){
  const w=window.open("","_blank");
  if(!w){notify("Permita pop-ups para visualizar a ficha.");return;}
  const safe=value=>String(value??"").replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));
- w.document.write("<!doctype html><html lang='pt-BR'><head><meta charset='utf-8'><title>Ficha - "+safe(p.name||"Paciente")+"</title><style>@page{size:A4 portrait;margin:18mm}body{font:15px Arial;color:#20313a;line-height:1.6}h1{color:#102a56}section{border:1px solid #dce5e9;border-radius:10px;padding:20px;white-space:pre-line}</style></head><body><button onclick='print()'>Imprimir / Salvar em PDF</button><h1>MARKYS SGA — Ficha do paciente</h1><section>"+safe(content)+"</section><style id="markys-blue-gradient-and-compact-menu">
-:root{--teal:#173b73;--teal2:#102a56}
-body{background-color:#f3f6fb!important;background-image:linear-gradient(180deg,#dce9fb 0%,#eaf1fb 18%,#f3f6fb 46%,#f5f7fa 100%)!important;background-attachment:fixed!important}
-.eyebrow{color:#173b73!important}.localtag{border-color:#b9cbed!important;background:#eaf2ff!important;color:#173b73!important}
-.reception-nav{gap:6px!important;margin:12px 0 16px!important}
-.reception-nav-btn{display:flex!important;align-items:center!important;gap:9px!important;text-align:left!important;padding:7px 9px!important;min-height:38px!important;border:1px solid #d5e0ec!important;border-radius:9px!important;background:#f7faff!important;color:#29415f!important;font-size:11.5px!important;font-weight:650!important;line-height:1.2!important;transition:background .15s,border-color .15s,color .15s,box-shadow .15s!important}
-.reception-nav-btn:hover{background:#edf4ff!important;border-color:#a9c2e4!important}
-.reception-nav-btn.active{background:linear-gradient(110deg,#102a56,#24569a)!important;border-color:#173b73!important;color:#fff!important;box-shadow:0 4px 12px #173b7324!important}
-.reception-nav-icon{display:block!important;width:21px!important;height:21px!important;max-width:21px!important;max-height:21px!important;flex:0 0 21px!important;stroke:currentColor!important}
-.reception-nav-btn span{display:block!important;min-width:0!important;line-height:1.2!important;font-size:11.5px!important}
-.reception-sidebar{padding:14px!important}
-header{padding:12px clamp(14px,3vw,28px)!important;gap:10px!important}
-.brand{gap:9px!important}.brand-logo{width:40px!important;height:40px!important;flex-basis:40px!important}
-.brand h1{font-size:18px!important;line-height:1.15!important}.brand p{font-size:11px!important;margin-top:2px!important}.datebox{font-size:11px!important}
-main{padding:15px clamp(12px,2.5vw,26px) 30px!important}
-.hero{align-items:center!important;gap:9px!important;margin-bottom:12px!important}
-.hero .eyebrow{font-size:9px!important;letter-spacing:1.2px!important}
-.hero h2{font-size:clamp(18px,2.1vw,23px)!important;line-height:1.15!important;margin:3px 0!important}
-.hero p{font-size:11px!important;line-height:1.3!important}
-.hero-actions{display:flex;align-items:center;gap:7px!important;flex-wrap:wrap}
-.hero-actions .btn{padding:7px 10px!important;min-height:32px!important;font-size:11px!important;line-height:1.2!important}
-.stats{gap:8px!important;margin-bottom:12px!important}.stat{padding:9px 12px!important;border-radius:12px!important}
-.stat span{font-size:10.5px!important}.stat strong{font-size:21px!important;margin-top:2px!important}
-@media(max-width:760px){header{padding:10px 12px!important}.brand-logo{width:36px!important;height:36px!important;flex-basis:36px!important}.hero-actions{width:100%}.hero-actions .btn{flex:1 1 auto}.reception-nav-btn{min-height:36px!important;padding:6px 8px!important}.reception-nav-icon{width:19px!important;height:19px!important;max-width:19px!important;max-height:19px!important;flex-basis:19px!important}}
-</style>
+ w.document.write("<!doctype html><html lang='pt-BR'><head><meta charset='utf-8'><title>Ficha - "+safe(p.name||"Paciente")+"</title><style>@page{size:A4 portrait;margin:18mm}body{font:15px Arial;color:#20313a;line-height:1.6}h1{color:#102a56}section{border:1px solid #dce5e9;border-radius:10px;padding:20px;white-space:pre-line}</style></head><body><button onclick='print()'>Imprimir / Salvar em PDF</button><h1>MARKYS SGA — Ficha do paciente</h1><section>"+safe(content)+"</section>
 </body></html>");
  w.document.close();
 }
@@ -886,5 +862,30 @@ if(publicMode){
 #patientForm[data-active="exames"] .reception-module[data-module="exames"]{display:block!important}
 #patientForm #registerPatientSubmit{display:none!important}
 #patientForm[data-active="exames"] #registerPatientSubmit{display:block!important;margin-top:12px}
-</style></body>
+</style><style id="markys-blue-gradient-and-compact-menu">
+:root{--teal:#173b73;--teal2:#102a56}
+body{background-color:#f3f6fb!important;background-image:linear-gradient(180deg,#dce9fb 0%,#eaf1fb 18%,#f3f6fb 46%,#f5f7fa 100%)!important;background-attachment:fixed!important}
+.eyebrow{color:#173b73!important}.localtag{border-color:#b9cbed!important;background:#eaf2ff!important;color:#173b73!important}
+.reception-nav{gap:6px!important;margin:12px 0 16px!important}
+.reception-nav-btn{display:flex!important;align-items:center!important;gap:9px!important;text-align:left!important;padding:7px 9px!important;min-height:38px!important;border:1px solid #d5e0ec!important;border-radius:9px!important;background:#f7faff!important;color:#29415f!important;font-size:11.5px!important;font-weight:650!important;line-height:1.2!important;transition:background .15s,border-color .15s,color .15s,box-shadow .15s!important}
+.reception-nav-btn:hover{background:#edf4ff!important;border-color:#a9c2e4!important}
+.reception-nav-btn.active{background:linear-gradient(110deg,#102a56,#24569a)!important;border-color:#173b73!important;color:#fff!important;box-shadow:0 4px 12px #173b7324!important}
+.reception-nav-icon{display:block!important;width:21px!important;height:21px!important;max-width:21px!important;max-height:21px!important;flex:0 0 21px!important;stroke:currentColor!important}
+.reception-nav-btn span{display:block!important;min-width:0!important;line-height:1.2!important;font-size:11.5px!important}
+.reception-sidebar{padding:14px!important}
+header{padding:12px clamp(14px,3vw,28px)!important;gap:10px!important}
+.brand{gap:9px!important}.brand-logo{width:40px!important;height:40px!important;flex-basis:40px!important}
+.brand h1{font-size:18px!important;line-height:1.15!important}.brand p{font-size:11px!important;margin-top:2px!important}.datebox{font-size:11px!important}
+main{padding:15px clamp(12px,2.5vw,26px) 30px!important}
+.hero{align-items:center!important;gap:9px!important;margin-bottom:12px!important}
+.hero .eyebrow{font-size:9px!important;letter-spacing:1.2px!important}
+.hero h2{font-size:clamp(18px,2.1vw,23px)!important;line-height:1.15!important;margin:3px 0!important}
+.hero p{font-size:11px!important;line-height:1.3!important}
+.hero-actions{display:flex;align-items:center;gap:7px!important;flex-wrap:wrap}
+.hero-actions .btn{padding:7px 10px!important;min-height:32px!important;font-size:11px!important;line-height:1.2!important}
+.stats{gap:8px!important;margin-bottom:12px!important}.stat{padding:9px 12px!important;border-radius:12px!important}
+.stat span{font-size:10.5px!important}.stat strong{font-size:21px!important;margin-top:2px!important}
+@media(max-width:760px){header{padding:10px 12px!important}.brand-logo{width:36px!important;height:36px!important;flex-basis:36px!important}.hero-actions{width:100%}.hero-actions .btn{flex:1 1 auto}.reception-nav-btn{min-height:36px!important;padding:6px 8px!important}.reception-nav-icon{width:19px!important;height:19px!important;max-width:19px!important;max-height:19px!important;flex-basis:19px!important}}
+</style>
+</body>
 </html>
