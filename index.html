@@ -199,19 +199,15 @@ html.markys-sga-auth-checking body{visibility:hidden}
   <aside class="panel reception-sidebar">
    <h3>Recepção</h3><p class="sub">Selecione uma função para abrir no painel de trabalho.</p>
    <nav class="reception-nav" aria-label="Menu da recepção">
-    <button type="button" class="reception-nav-btn" data-open-module="cadastro"><svg class="reception-nav-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 19a6 6 0 0 0-12 0"/><circle cx="9" cy="7" r="4"/><path d="M19 8v6M16 11h6"/></svg><span>Cadastrar Paciente</span></button>
-    <button type="button" class="reception-nav-btn" data-open-module="editar"><svg class="reception-nav-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L8 18l-4 1 1-4Z"/></svg><span>Editar Pacientes</span></button>
-    <button type="button" class="reception-nav-btn" data-open-module="tipo-exame"><svg class="reception-nav-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3h10l4 4v14H3V3Z"/><path d="M7 3v6h10V3M7 14h10M7 18h7"/></svg><span>Tipo de Exame</span></button>
-    <button type="button" class="reception-nav-btn" data-open-module="salas"><svg class="reception-nav-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="8" height="8" rx="1.5"/><rect x="13" y="3" width="8" height="8" rx="1.5"/><rect x="3" y="13" width="8" height="8" rx="1.5"/><rect x="13" y="13" width="8" height="8" rx="1.5"/></svg><span>Salas / Atendimentos</span></button>
-    <button type="button" class="reception-nav-btn" data-open-module="exames"><svg class="reception-nav-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 4 4L19 6"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg><span>Exames Específicos</span></button>
+    <button type="button" class="reception-nav-btn" data-open-module="cadastro"><img class="reception-nav-icon" src="CADASTRAR PACIENTE.png" alt=""><span>Cadastrar Paciente</span></button>
+    <button type="button" class="reception-nav-btn" data-open-module="editar"><img class="reception-nav-icon" src="EDITAR PACIENTES.png" alt=""><span>Editar Pacientes</span></button>
+    <button type="button" class="reception-nav-btn" data-open-module="tipo-exame"><img class="reception-nav-icon" src="TIPO DE EXAME.png" alt=""><span>Tipo de Exame</span></button>
+    <button type="button" class="reception-nav-btn" data-open-module="salas"><img class="reception-nav-icon" src="SALAS ATENDIMENTOS.png" alt=""><span>Salas / Atendimentos</span></button>
+    <button type="button" class="reception-nav-btn" data-open-module="exames"><img class="reception-nav-icon" src="EXAMES ESPECIFICOS.png" alt=""><span>Exames Específicos</span></button>
+    <button type="button" class="reception-nav-btn" data-open-module="dashboard"><img class="reception-nav-icon" src="FICHAS DASHBOARD.png" alt=""><span>Fichas / Dashboard</span></button>
+    <button type="button" class="reception-nav-btn" data-open-module="voice"><img class="reception-nav-icon" src="CHAMADOR DE VOZ.png" alt=""><span>Chamador de Voz</span></button>
+    <button type="button" class="reception-nav-btn" data-open-module="media"><img class="reception-nav-icon" src="MIDIA DA SALA.png" alt=""><span>Mídia da Sala</span></button>
    </nav>
-   <div class="voicebox"><strong>📋 Fichas e dashboard</strong><p>Os cadastros são compartilhados com o painel profissional. Exporte os dados para abrir no Excel.</p><button class="btn secondary full" id="exportDashboard" type="button">Exportar dashboard (CSV)</button></div><div class="voicebox"><strong>🔊 Chamador de voz</strong><p>Pronúncia em português do Brasil. O navegador usará a voz feminina disponível mais adequada.</p>
-    <label for="callAnnouncementMode" style="font-size:11px;color:#b8c6ce;display:block;margin-bottom:6px">MODO DO CHAMADOR</label><select id="callAnnouncementMode"><option value="sound">Som de chamada</option><option value="voice">Voz com nome e sala</option></select><label for="voiceSelect" style="font-size:11px;color:#b8c6ce;display:block;margin:10px 0 6px">VOZ DISPONÍVEL</label><select id="voiceSelect"><option value="auto">Escolher voz feminina em português</option></select>
-    <div class="actions"><button class="btn primary" id="enableReceptionVoice" type="button">🔊 Ativar voz automática</button><button class="btn secondary" id="testVoice" type="button">Testar voz</button><button class="btn ghost" id="repeatLast" type="button">Repetir última</button></div>
-    <div class="voice-note" id="voiceStatus">A voz depende das vozes instaladas/disponíveis no navegador do Windows.</div>
-   </div>
-   <div class="voicebox" id="slideshowConfig"><strong>▧ Fotos e vídeos da tela de espera</strong><p>Selecione fotos ou vídeos do computador servidor. Quando não houver paciente chamado/atendendo por 1 minuto, a TV exibirá a apresentação em tela cheia. As chamadas voltam automaticamente para a frente quando um profissional chamar um paciente.</p><div class="field"><label for="slideshowFiles">SELECIONAR FOTOS E VÍDEOS</label><input id="slideshowFiles" type="file" accept="image/*,video/*" multiple style="width:100%;background:#fff;border:1px solid #cbd9df;border-radius:10px;padding:10px;color:var(--text);font:inherit"></div><div class="actions"><button class="btn primary" id="uploadSlideshow" type="button">Enviar arquivos para a sala</button><button class="btn secondary" id="refreshSlideshowList" type="button">Atualizar lista</button></div><div class="voice-note" id="slideshowStatus" role="status">Os arquivos serão guardados na pasta local midia-sala, ao lado do servidor MARKYS SGA. Limite: 50 MB online (500 MB no modo local) por arquivo.</div><div id="slideshowFileList" class="voice-note"></div></div>
-   
    <p class="footnote">Desenvolvido por Daniel Marques via IA</p>
   
   </aside>
@@ -231,6 +227,14 @@ html.markys-sga-auth-checking body{visibility:hidden}
     <details class="form-module reception-module" data-module="exames"><summary>Marcar Exames Específicos</summary><div class="module-content"><div class="field"><label class="service-option" style="white-space:normal"><input type="checkbox" id="asoPending"> Indicativo: este paciente ainda vai fazer ASO (pendente na fila)</label><p class="sub" style="margin:6px 0 0">Este marcador não confirma a realização do ASO.</p></div><div id="examRoomOptions"><div class="sub">Carregando exames cadastrados...</div></div></div></details>
     <button class="btn primary full" type="submit" id="registerPatientSubmit">＋ Cadastrar paciente e gerar ficha</button>
    </form>
+    <div class="reception-control-panel" data-reception-control="dashboard" hidden><div class="voicebox"><strong>📋 Fichas e dashboard</strong><p>Os cadastros são compartilhados com o painel profissional. Exporte os dados para abrir no Excel.</p><button class="btn secondary full" id="exportDashboard" type="button">Exportar dashboard (Excel)</button></div></div>
+<div class="reception-control-panel" data-reception-control="voice" hidden><div class="voicebox"><strong>🔊 Chamador de voz</strong><p>Pronúncia em português do Brasil. O navegador usará a voz feminina disponível mais adequada.</p>
+    <label for="callAnnouncementMode" style="font-size:11px;color:#b8c6ce;display:block;margin-bottom:6px">MODO DO CHAMADOR</label><select id="callAnnouncementMode"><option value="sound">Som de chamada</option><option value="voice">Voz com nome e sala</option></select><label for="voiceSelect" style="font-size:11px;color:#b8c6ce;display:block;margin:10px 0 6px">VOZ DISPONÍVEL</label><select id="voiceSelect"><option value="auto">Escolher voz feminina em português</option></select>
+    <div class="actions"><button class="btn primary" id="enableReceptionVoice" type="button">🔊 Ativar voz automática</button><button class="btn secondary" id="testVoice" type="button">Testar voz</button><button class="btn ghost" id="repeatLast" type="button">Repetir última</button></div>
+    <div class="voice-note" id="voiceStatus">A voz depende das vozes instaladas/disponíveis no navegador do Windows.</div>
+   </div></div>
+<div class="reception-control-panel" data-reception-control="media" hidden><div class="voicebox" id="slideshowConfig"><strong>▧ Fotos e vídeos da tela de espera</strong><p>Selecione fotos ou vídeos do computador servidor. Quando não houver paciente chamado/atendendo por 1 minuto, a TV exibirá a apresentação em tela cheia. As chamadas voltam automaticamente para a frente quando um profissional chamar um paciente.</p><div class="field"><label for="slideshowFiles">SELECIONAR FOTOS E VÍDEOS</label><input id="slideshowFiles" type="file" accept="image/*,video/*" multiple style="width:100%;background:#fff;border:1px solid #cbd9df;border-radius:10px;padding:10px;color:var(--text);font:inherit"></div><div class="actions"><button class="btn primary" id="uploadSlideshow" type="button">Enviar arquivos para a sala</button><button class="btn secondary" id="refreshSlideshowList" type="button">Atualizar lista</button></div><div class="voice-note" id="slideshowStatus" role="status">Os arquivos serão guardados na pasta local midia-sala, ao lado do servidor MARKYS SGA. Limite: 50 MB online (500 MB no modo local) por arquivo.</div><div id="slideshowFileList" class="voice-note"></div></div></div>
+   
     <details class="form-module" id="editPatientModule" hidden>
       <summary>Dados do paciente selecionado</summary>
       <div class="module-content edit-patient-layout">
@@ -734,6 +738,18 @@ function showReceptionFicha(p){
  if(!w){notify("Permita pop-ups para visualizar a ficha.");return;}
  const safe=value=>String(value??"").replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));
  w.document.write("<!doctype html><html lang='pt-BR'><head><meta charset='utf-8'><title>Ficha - "+safe(p.name||"Paciente")+"</title><style>@page{size:A4 portrait;margin:18mm}body{font:15px Arial;color:#20313a;line-height:1.6}h1{color:#102a56}section{border:1px solid #dce5e9;border-radius:10px;padding:20px;white-space:pre-line}</style></head><body><button onclick='print()'>Imprimir / Salvar em PDF</button><h1>MARKYS SGA — Ficha do paciente</h1><section>"+safe(content)+"</section>
+
+<style id="reception-eight-module-panels">
+.reception-control-panel{min-width:0;width:100%}
+.reception-control-panel[hidden]{display:none!important}
+.reception-control-panel .voicebox{margin:0!important;padding:18px!important;border:1px solid var(--line)!important;border-radius:12px!important;background:#f7faff!important;color:var(--text)!important}
+.reception-control-panel .voicebox strong{display:block;color:#102a56!important;font-size:15px!important;margin-bottom:6px}
+.reception-control-panel .voicebox p{color:var(--muted)!important;font-size:12px!important;line-height:1.5!important}
+.reception-control-panel .voicebox select{width:100%;min-height:36px;border:1px solid #cbd9df;border-radius:9px;padding:8px 10px;background:#fff;color:var(--text);font:12px "Segoe UI",Arial}
+.reception-control-panel .voice-note{color:var(--muted)!important;line-height:1.5}
+.reception-control-panel #slideshowFileList{overflow-wrap:anywhere}
+.reception-control-panel #slideshowFiles{max-width:100%}
+</style>
 </body></html>");
  w.document.close();
 }
@@ -758,11 +774,13 @@ function openReceptionModule(name,toggle=true){
  const layout=document.querySelector(".reception-layout");
  const isOpen=layout&&layout.classList.contains("panel-open");
  const current=layout&&layout.dataset.activeModule;
+ const controlPanels=[...document.querySelectorAll("[data-reception-control]")];
  if(toggle&&isOpen&&current===name){
   layout.classList.remove("panel-open");
   delete layout.dataset.activeModule;
   receptionNavButtons.forEach(button=>button.classList.remove("active"));
   document.querySelectorAll("#patientForm .reception-module").forEach(module=>module.style.display="none");
+  controlPanels.forEach(panel=>panel.hidden=true);
   if(receptionForm)delete receptionForm.dataset.active;
   if(receptionEdit)receptionEdit.hidden=true;
   return;
@@ -774,10 +792,11 @@ function openReceptionModule(name,toggle=true){
   module.style.display=active?"block":"none";
   module.open=active;
  });
+ controlPanels.forEach(panel=>panel.hidden=panel.dataset.receptionControl!==name);
  if(receptionForm)receptionForm.dataset.active=name;
  if(receptionEdit)receptionEdit.hidden=name!=="editar";
  if(name==="editar"&&typeof refreshEditPatientOptions==="function")refreshEditPatientOptions();
- const titles={cadastro:"Cadastrar Paciente",editar:"Editar Pacientes","tipo-exame":"Tipo de Exame",salas:"Salas / Atendimentos",exames:"Marcar Exames Específicos"};
+ const titles={cadastro:"Cadastrar Paciente",editar:"Editar Pacientes","tipo-exame":"Tipo de Exame",salas:"Salas / Atendimentos",exames:"Exames Específicos",dashboard:"Fichas / Dashboard",voice:"Chamador de Voz",media:"Mídia da Sala"};
  if(receptionTitle)receptionTitle.textContent=titles[name]||"Recepção";
 }
 receptionNavButtons.forEach(button=>button.addEventListener("click",()=>openReceptionModule(button.dataset.openModule)));
