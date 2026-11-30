@@ -827,7 +827,7 @@ if(publicMode){
  setInterval(()=>{if(document.visibilityState==="visible")load().then(()=>{render();renderPublic();});},cloudQueueMode?60000:5000);
  window.addEventListener("focus",()=>{if(document.visibilityState==="visible")load().then(()=>{render();renderPublic();});});
  const opener=$("openDisplay");
- if(opener)opener.addEventListener("click",()=>{const display=window.open(new URL("/sala",location.origin).href,"markysSalaEspera");if(!display)notify("O navegador bloqueou a janela. Permita pop-ups para este arquivo e tente novamente.");});
+ if(opener)opener.addEventListener("click",async()=>{const display=window.open("about:blank","markysSalaEspera");if(!display){notify("O navegador bloqueou a janela. Permita pop-ups para este arquivo e tente novamente.");return;}try{const profile=window.MARKYS_CLOUD&&window.MARKYS_CLOUD.profile;const clinicId=profile&&profile.clinic_id;if(!clinicId){display.close();notify("Não foi possível identificar a clínica desta sessão. Entre com um usuário vinculado à clínica.");return;}const result=await window.MARKYS_CLOUD.client.from("markys_clinics").select("slug").eq("id",clinicId).eq("active",true).maybeSingle();if(result.error||!result.data||!result.data.slug){display.close();notify("Não foi possível localizar a clínica ativa para abrir a sala de espera.");return;}display.location.replace(new URL("/sala?clinic="+encodeURIComponent(result.data.slug),location.origin).href);}catch(error){display.close();notify("Não foi possível abrir a sala de espera: "+(error&&error.message||"erro ao identificar a clínica."));}});
 }
 })();
 </script>
