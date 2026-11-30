@@ -225,6 +225,27 @@
     toolbar.appendChild(button);
   }
 
+
+  async function renderClinicIdentity(profile) {
+    if (publicMode || localMode) return;
+    const brandInfo = document.querySelector("header .brand > div");
+    if (!brandInfo) return;
+    let label = document.getElementById("markys-active-clinic");
+    if (!label) {
+      label = document.createElement("span");
+      label.id = "markys-active-clinic";
+      label.style.cssText = "display:block;margin-top:5px;color:#173b73;font-size:11px;font-weight:750;letter-spacing:.25px;line-height:1.3";
+      brandInfo.appendChild(label);
+    }
+    if (!profile || !profile.clinic_id) {
+      label.textContent = profile && profile.role === "master" ? "ACESSO MASTER" : "CLÍNICA NÃO IDENTIFICADA";
+      return;
+    }
+    label.textContent = "CLÍNICA: carregando...";
+    const { data, error } = await client.from("markys_clinics").select("name").eq("id", profile.clinic_id).maybeSingle();
+    label.textContent = !error && data && data.name ? "CLÍNICA: " + data.name : "CLÍNICA NÃO IDENTIFICADA";
+  }
+
   async function validateSession() {
     const { data, error } = await client.auth.getUser();
     if (error || !data.user) {
@@ -263,6 +284,7 @@
       overlay = null;
     }
     cloud.resolveAuth(profile);
+    await renderClinicIdentity(profile);
     if (!financeMode) await cloud.readQueue({ publicMode });
     addLogoutButton();
     root.classList.remove("markys-sga-auth-checking", "markys-auth-checking");
