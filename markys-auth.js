@@ -246,6 +246,18 @@
     label.textContent = !error && data && data.name ? "CLÍNICA: " + data.name : "CLÍNICA NÃO IDENTIFICADA";
   }
 
+
+  function renderAppFooter() {
+    let footer = document.getElementById("markys-app-footer");
+    if (!footer) {
+      footer = document.createElement("footer");
+      footer.id = "markys-app-footer";
+      footer.textContent = "Desenvolvido por Daniel Marques";
+      document.body.appendChild(footer);
+    }
+    footer.style.cssText = "display:block;width:100%;margin:22px auto 16px;padding:12px 16px;text-align:center;color:#718096;font:600 11px Segoe UI,Arial,sans-serif;letter-spacing:.25px;border-top:1px solid #dce5e9;background:rgba(255,255,255,.55);text-transform:none";
+  }
+
   async function validateSession() {
     const { data, error } = await client.auth.getUser();
     if (error || !data.user) {
@@ -285,6 +297,7 @@
     }
     cloud.resolveAuth(profile);
     await renderClinicIdentity(profile);
+    renderAppFooter();
     if (!financeMode) await cloud.readQueue({ publicMode });
     addLogoutButton();
     root.classList.remove("markys-sga-auth-checking", "markys-auth-checking");
