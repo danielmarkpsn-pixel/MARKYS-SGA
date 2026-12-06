@@ -199,7 +199,7 @@
       financeButton.textContent = "Financeiro";
       financeButton.setAttribute("aria-label", "Abrir módulo Financeiro");
       if (receptionNav) {
-        addMenuIcon(financeButton, "https://favmed.vercel.app/FINANCEIRO.png", "Financeiro");
+        addMenuIcon(financeButton, "FINANCEIRO.png", "Financeiro");
       } else {
         financeButton.style.cssText = "position:static;border:0;border-radius:9px;padding:9px 12px;background:#173b73;color:#fff;text-decoration:none;font:700 11px Segoe UI,Arial,sans-serif;box-shadow:0 4px 16px #0002;cursor:pointer;white-space:nowrap";
       }
@@ -212,7 +212,7 @@
       adminButton.textContent = "Administrar logins";
       adminButton.setAttribute("aria-label", "Abrir administração de logins");
       if (receptionNav) {
-        addMenuIcon(adminButton, "https://favmed.vercel.app/ADMINISTRAR%20LOGINS.png", "Administrar Logins");
+        addMenuIcon(adminButton, "ADMINISTRAR LOGINS.png", "Administrar Logins");
       } else {
         adminButton.style.cssText = "position:static;border:0;border-radius:9px;padding:9px 12px;background:#087f8c;color:#fff;text-decoration:none;font:700 11px Segoe UI,Arial,sans-serif;box-shadow:0 4px 16px #0002;cursor:pointer;white-space:nowrap";
       }
@@ -224,7 +224,7 @@
     button.textContent = "Sair da conta";
     button.setAttribute("aria-label", "Sair da conta");
     if (receptionNav) {
-      addMenuIcon(button, "https://favmed.vercel.app/SAIR%20DA%20CONTA.png", "Sair da Conta");
+      addMenuIcon(button, "SAIR DA CONTA.png", "Sair da Conta");
     } else {
       button.style.cssText = "position:static;border:0;border-radius:9px;padding:9px 12px;background:#20313a;color:#fff;font:700 11px Segoe UI,Arial,sans-serif;box-shadow:0 4px 16px #0002;cursor:pointer;white-space:nowrap";
     }
