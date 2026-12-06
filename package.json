@@ -1,5 +1,10 @@
 {
   "name": "markys-sga-root",
   "private": true,
-  "type": "module"
+  "type": "module",
+  "scripts": {
+    "check:parity": "node scripts/check-favmed-parity.mjs",
+    "check:professional": "node scripts/check-professional-transitions.mjs",
+    "check:security": "node scripts/check-security-basics.mjs"
+  }
 }
