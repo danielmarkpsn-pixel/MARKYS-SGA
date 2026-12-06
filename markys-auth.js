@@ -38,7 +38,7 @@
     overlay.className = "markys-sga-auth-overlay";
     overlay.innerHTML = '<section class="markys-sga-auth-card" role="alertdialog" aria-modal="true"><img src="/markys-sga.svg" alt="MARKYS SGA" class="markys-sga-auth-logo"><h1>ACESSO RESTRITO</h1><p>USUÁRIO SEM ACESSO AO MÓDULO</p><button type="button" class="markys-sga-auth-submit" id="markys-sga-denied-close">VOLTAR</button></section>';
     document.body.appendChild(overlay);
-    overlay.querySelector("#markys-sga-denied-close").addEventListener("click", () => { if (financeMode) location.replace("/"); else overlay.remove(); });
+    overlay.querySelector("#markys-sga-denied-close").addEventListener("click", () => { if (financeMode) location.replace("/?login=1"); else overlay.remove(); });
   }
 
   function showPasswordSetup(message) {
@@ -210,7 +210,7 @@
         try {
           const { error } = await client.auth.signOut({ scope: "local" });
           if (error) throw error;
-          location.replace("/");
+          location.replace("/?login=1");
         } catch (error) {
           button.disabled = false;
           if (label) label.textContent = "Sair da Conta";
@@ -331,7 +331,7 @@
 
   client.auth.onAuthStateChange((event) => {
     if (event === "SIGNED_OUT") {
-      if (location.pathname !== "/") location.replace("/");
+      if (location.pathname !== "/") location.replace("/?login=1");
       else location.reload();
     }
   });
