@@ -12,6 +12,17 @@
   // which applies a short in-memory cache and reads from the MARKYS SGA Supabase project.
   let queueVersion = 0;
   let lastQueueSnapshot = null;
+  let lastQueueSnapshotVersion = 0;
+  let queueSnapshotNeedsRefresh = false;
+  let queuedWriteOriginSnapshot = null;
+  let queuedWriteWorkingSnapshot = null;
+  let queuedWriteEnqueuedSnapshot = null;
+  let queuedWritesFailed = false;
+  const localQueueWriteVersions = new Set();
+  const deferredQueueVersions = new Set();
+  let deferredQueueChange = false;
+  let deferredQueueUnknownVersion = false;
+  let pendingQueueChangeCallback = null;
   let queueReadSequence = 0;
   let queueWritesInProgress = 0;
   let currentProfile = null;
@@ -51,6 +62,13 @@
       /could not find the function|function .* does not exist|schema cache.*function/i.test(error.message || "")
     );
   }
+  function rememberLocalQueueVersion(version) {
+    const value = Number(version);
+    if (!Number.isFinite(value) || value <= 0) return;
+    localQueueWriteVersions.add(value);
+    while (localQueueWriteVersions.size > 100) localQueueWriteVersions.delete(localQueueWriteVersions.values().next().value);
+  }
+
   function cloneQueueSnapshot(queue) {
     return (Array.isArray(queue) ? queue : []).map(patient => {
       const copy = JSON.parse(JSON.stringify(patient));
@@ -70,16 +88,40 @@
     signedUrlCache.set(key, { url, expiresAt: Date.now() + 3300000 });
     return url;
   }
-  async function hydratePatientDocuments(queue) {
-    await Promise.all(queue.map(async patient => {
-      if (patient && patient.document && patient.document.path) {
-        try {
-          patient.document.url = await createSignedUrl("markys-sga-documents", patient.document.path);
-        } catch (_) {
-          patient.document.url = "";
-        }
+  async function createSignedUrls(bucket, paths) {
+    const urls = new Map();
+    const missing = [];
+    for (const path of new Set(paths.filter(Boolean))) {
+      const cached = signedUrlCache.get(bucket + ":" + path);
+      if (cached && cached.expiresAt > Date.now()) urls.set(path, cached.url);
+      else missing.push(path);
+    }
+    if (missing.length) {
+      const { data, error } = await client.storage.from(bucket).createSignedUrls(missing, 3600);
+      if (error) throw error;
+      for (const item of data || []) {
+        if (!item || !item.path || !item.signedUrl) continue;
+        urls.set(item.path, item.signedUrl);
+        signedUrlCache.set(bucket + ":" + item.path, { url: item.signedUrl, expiresAt: Date.now() + 3300000 });
       }
-    }));
+    }
+    return urls;
+  }
+  async function hydratePatientDocuments(queue) {
+    const paths = (Array.isArray(queue) ? queue : [])
+      .map(patient => patient && patient.document && patient.document.path)
+      .filter(Boolean);
+    let urls = new Map();
+    try { urls = await createSignedUrls("markys-sga-documents", paths); }
+    catch (_) {
+      await Promise.all(paths.map(async path => {
+        try { urls.set(path, await createSignedUrl("markys-sga-documents", path)); } catch (_) {}
+      }));
+    }
+    for (const patient of Array.isArray(queue) ? queue : []) {
+      const path = patient && patient.document && patient.document.path;
+      if (path) patient.document.url = urls.get(path) || "";
+    }
     return queue;
   }
 
@@ -122,6 +164,73 @@
     });
   }
 
+  function applyQueueIntent(baseQueue, targetQueue, currentQueue) {
+    function indexQueue(queue, label) {
+      const indexed = new Map();
+      for (const patient of Array.isArray(queue) ? queue : []) {
+        const id = String(patient && patient.id || "");
+        if (!id || indexed.has(id)) throw new Error(label + " contém identificadores inválidos ou duplicados.");
+        indexed.set(id, patient);
+      }
+      return indexed;
+    }
+    const base = indexQueue(baseQueue, "A fila-base");
+    const target = indexQueue(targetQueue, "A fila enviada");
+    const next = indexQueue(cloneQueueSnapshot(currentQueue), "A fila pendente");
+    for (const id of new Set([...base.keys(), ...target.keys()])) {
+      if (!id) throw new Error("A fila contém um paciente sem identificador.");
+      const before = base.get(id) || null;
+      const desired = target.get(id) || null;
+      const current = next.get(id) || null;
+      if (!before && desired) {
+        // A second queued action may edit a patient that the first queued action added.
+        if (!current || JSON.stringify(current) !== JSON.stringify(desired)) next.set(id, cloneQueueSnapshot([desired])[0]);
+        continue;
+      }
+      if (before && !desired) {
+        if (current) next.delete(id);
+        continue;
+      }
+      if (!before || !desired || !current) {
+        if (before && desired && !current) {
+          throw new Error("Um paciente foi removido durante as alterações pendentes. Atualize a fila.");
+        }
+        continue;
+      }
+      const merged = JSON.parse(JSON.stringify(current));
+      const keys = new Set([...Object.keys(before), ...Object.keys(desired)]);
+      for (const key of keys) {
+        const beforeHas = Object.prototype.hasOwnProperty.call(before, key);
+        const desiredHas = Object.prototype.hasOwnProperty.call(desired, key);
+        if (beforeHas === desiredHas && (!beforeHas || JSON.stringify(before[key]) === JSON.stringify(desired[key]))) continue;
+        if (key === "serviceStates" &&
+            (!beforeHas || (before[key] && typeof before[key] === "object" && !Array.isArray(before[key]))) &&
+            (!desiredHas || (desired[key] && typeof desired[key] === "object" && !Array.isArray(desired[key]))) &&
+            (!Object.prototype.hasOwnProperty.call(current, key) || (current[key] && typeof current[key] === "object" && !Array.isArray(current[key])))) {
+          const oldStates = beforeHas ? before[key] : {};
+          const newStates = desiredHas ? desired[key] : {};
+          const states = Object.assign({}, current[key] || {});
+          for (const service of new Set([...Object.keys(oldStates), ...Object.keys(newStates)])) {
+            const oldHas = Object.prototype.hasOwnProperty.call(oldStates, service);
+            const newHas = Object.prototype.hasOwnProperty.call(newStates, service);
+            if (oldHas === newHas && (!oldHas || JSON.stringify(oldStates[service]) === JSON.stringify(newStates[service]))) continue;
+            if (newHas) states[service] = JSON.parse(JSON.stringify(newStates[service]));
+            else delete states[service];
+          }
+          if (Object.keys(states).length || desiredHas || Object.prototype.hasOwnProperty.call(current, key)) merged[key] = states;
+          else delete merged[key];
+        } else if (desiredHas) {
+          merged[key] = JSON.parse(JSON.stringify(desired[key]));
+        } else {
+          delete merged[key];
+        }
+      }
+      next.set(id, merged);
+    }
+    return Array.from(next.values());
+  }
+
+
   window.MARKYS_AUTH_READY = authReady;
   window.MARKYS_CLOUD = {
     client,
@@ -134,6 +243,7 @@
       if (typeof callback !== "function") return null;
       let active = true;
       let channel = null;
+      pendingQueueChangeCallback = callback;
       authReady.then(async profile => {
         if (!active || !profile || !["master", "recepcao", "profissional", "financeiro", "administrador"].includes(profile.role)) return;
         const { data: sessionData } = await client.auth.getSession();
@@ -141,17 +251,35 @@
           await client.realtime.setAuth(sessionData.session.access_token);
         }
         if (!active) return;
-        const clinicId = profile.role === "master" ? (profile.clinic_id || "00000000-0000-4000-8000-000000000001") : profile.clinic_id;
+        const clinicId = profile.role === "master"
+          ? (profile.clinic_id || "00000000-0000-4000-8000-000000000001")
+          : profile.clinic_id;
         if (!clinicId) return;
         channel = client.channel("markys-sga-queue-clinic-" + clinicId, { config: { private: true } });
-        channel
-          .on("broadcast", { event: "queue_changed" }, payload => {
-            if (active) callback(payload);
-          })
-          .subscribe();
+        channel.on("broadcast", { event: "queue_changed" }, payload => {
+          if (!active) return;
+          const rawVersion = payload && (payload.version ?? (payload.payload && payload.payload.version));
+          const version = Number(rawVersion);
+          if (Number.isFinite(version) && version > 0) {
+            if (localQueueWriteVersions.has(version)) {
+              localQueueWriteVersions.delete(version);
+              return;
+            }
+            if (version <= lastQueueSnapshotVersion) return;
+          }
+          if (queueWritesInProgress > 0) {
+            deferredQueueChange = true;
+            if (Number.isFinite(version) && version > 0) deferredQueueVersions.add(version);
+            else deferredQueueUnknownVersion = true;
+            return;
+          }
+          if (Number.isFinite(version) && version > 0) queueVersion = Math.max(queueVersion, version);
+          callback(payload);
+        }).subscribe();
       }).catch(() => {});
       return () => {
         active = false;
+        if (pendingQueueChangeCallback === callback) pendingQueueChangeCallback = null;
         if (channel) void client.removeChannel(channel);
       };
     },
@@ -195,85 +323,101 @@
     async writeQueue(queue) {
       await authReady;
       const snapshot = cloneQueueSnapshot(queue);
-      // Capture the exact base state when the user action is queued. Reading
-      // lastQueueSnapshot later inside writeChain can make a stale UI snapshot
-      // look like a fresh edit and silently revert a preceding action.
-      const baseSnapshot = lastQueueSnapshot;
-      const expectedSnapshot = Array.isArray(baseSnapshot)
-        ? cloneQueueSnapshot(baseSnapshot)
-        : null;
+      if (!Array.isArray(queuedWriteOriginSnapshot)) {
+        if (!Array.isArray(lastQueueSnapshot)) throw new Error("Atualize a fila antes de salvar novamente.");
+        queuedWriteOriginSnapshot = cloneQueueSnapshot(lastQueueSnapshot);
+        queuedWriteWorkingSnapshot = cloneQueueSnapshot(lastQueueSnapshot);
+        queuedWriteEnqueuedSnapshot = cloneQueueSnapshot(lastQueueSnapshot);
+        queuedWritesFailed = false;
+      }
+      const actionBaseSnapshot = cloneQueueSnapshot(queuedWriteEnqueuedSnapshot);
+      queuedWriteEnqueuedSnapshot = cloneQueueSnapshot(snapshot);
       queueReadSequence++;
       queueWritesInProgress++;
       const operation = writeChain.then(async () => {
-        if (!Array.isArray(expectedSnapshot)) {
-          throw new Error("Atualize a fila antes de salvar novamente.");
-        }
-        const before = new Map();
-        const after = new Map();
+        if (queuedWritesFailed) throw new Error("Uma alteração anterior não foi confirmada. Atualize a fila antes de salvar novamente.");
+        if (!Array.isArray(queuedWriteWorkingSnapshot)) throw new Error("Atualize a fila antes de salvar novamente.");
+        const expectedSnapshot = cloneQueueSnapshot(queuedWriteWorkingSnapshot);
+        const rebasedSnapshot = applyQueueIntent(actionBaseSnapshot, snapshot, expectedSnapshot);
+        const before = new Map(), after = new Map();
         for (const patient of expectedSnapshot) {
           const id = String(patient && patient.id || "");
           if (!id || before.has(id)) throw new Error("A fila anterior contém identificadores inválidos ou duplicados.");
           before.set(id, patient);
         }
-        for (const patient of snapshot) {
+        for (const patient of rebasedSnapshot) {
           const id = String(patient && patient.id || "");
           if (!id || after.has(id)) throw new Error("A fila contém identificadores inválidos ou duplicados.");
           after.set(id, patient);
         }
         const changes = [];
-        for (const [id, oldPatient] of before) {
-          if (!after.has(id)) changes.push({ id, oldPatient, newPatient: null });
-        }
+        for (const [id, oldPatient] of before) if (!after.has(id)) changes.push({ id, oldPatient, newPatient: null });
         for (const [id, newPatient] of after) {
           const oldPatient = before.has(id) ? before.get(id) : null;
-          if (!oldPatient || JSON.stringify(oldPatient) !== JSON.stringify(newPatient)) {
-            changes.push({ id, oldPatient, newPatient });
-          }
+          if (!oldPatient || JSON.stringify(oldPatient) !== JSON.stringify(newPatient)) changes.push({ id, oldPatient, newPatient });
         }
-        let appliedChanges = 0;
         try {
           if (changes.length) {
-            // Tenant RPC: one atomic queue update, scoped to the clinic.
             const clinicId = currentProfile && currentProfile.role === "master"
               ? (currentProfile.clinic_id || "00000000-0000-4000-8000-000000000001")
               : currentProfile && currentProfile.clinic_id;
             if (!clinicId) throw new Error("Sua conta não está vinculada a uma clínica.");
             const data = await rpc("markys_sga_queue_write_tenant", {
-              p_changes: changes.map(change => ({
-                id: change.id,
-                expected: change.oldPatient,
-                patient: change.newPatient
-              })),
+              p_changes: changes.map(change => ({ id: change.id, expected: change.oldPatient, patient: change.newPatient })),
               p_clinic_id: clinicId
             });
-            queueVersion = Number(data && data.version || queueVersion + 1);
-            appliedChanges = changes.length;
+            const previousVersion = queueVersion;
+            const committedVersion = Number(data && data.version || previousVersion + 1);
+            queueVersion = Math.max(queueVersion, committedVersion);
+            if (committedVersion > previousVersion) rememberLocalQueueVersion(committedVersion);
           }
+          queuedWriteWorkingSnapshot = rebasedSnapshot;
+          lastQueueSnapshot = cloneQueueSnapshot(queuedWriteWorkingSnapshot);
+          lastQueueSnapshotVersion = queueVersion;
+          queueSnapshotNeedsRefresh = true;
+          return true;
         } catch (error) {
-          // Never keep a stale snapshot after a concurrency conflict.
-          // This prevents repeated writes against the same outdated patient state.
-          if (error && error.code === "QUEUE_CONFLICT") {
-            lastQueueSnapshot = null;
-            queueReadSequence++;
-          }
-          // A multi-patient action may have committed some individual RPCs.
-          // Force a fresh read before any retry so stale UI data cannot undo them.
-          if (appliedChanges > 0) lastQueueSnapshot = null;
+          queuedWritesFailed = true;
+          queueSnapshotNeedsRefresh = true;
+          lastQueueSnapshot = null;
+          queueReadSequence++;
           throw error;
         }
-        // If another queued write completed from the same base snapshot, its
-        // merged server state is not represented by this UI snapshot. Invalidate
-        // the local base so the next action must read the authoritative queue.
-        lastQueueSnapshot = lastQueueSnapshot === baseSnapshot ? snapshot : null;
-        return true;
       });
       writeChain = operation.catch(() => {});
       try {
         return await operation;
       } finally {
         queueWritesInProgress = Math.max(0, queueWritesInProgress - 1);
+        if (queueWritesInProgress === 0) {
+          queuedWriteOriginSnapshot = null;
+          queuedWriteWorkingSnapshot = null;
+          queuedWriteEnqueuedSnapshot = null;
+          if (queuedWritesFailed) lastQueueSnapshot = null;
+          queuedWritesFailed = false;
+          try { await window.MARKYS_CLOUD.readQueue(); } catch (_) { lastQueueSnapshot = null; }
+          if (deferredQueueChange) {
+            let shouldRefresh = deferredQueueUnknownVersion;
+            let newestDeferredVersion = 0;
+            for (const version of deferredQueueVersions) {
+              if (localQueueWriteVersions.has(version)) localQueueWriteVersions.delete(version);
+              else if (version > lastQueueSnapshotVersion) {
+                shouldRefresh = true;
+                newestDeferredVersion = Math.max(newestDeferredVersion, version);
+              }
+            }
+            deferredQueueVersions.clear();
+            deferredQueueUnknownVersion = false;
+            deferredQueueChange = false;
+            if (newestDeferredVersion > 0) queueVersion = Math.max(queueVersion, newestDeferredVersion);
+            if (shouldRefresh && typeof pendingQueueChangeCallback === "function") {
+              pendingQueueChangeCallback(newestDeferredVersion > 0 ? { version: newestDeferredVersion } : {});
+            }
+          }
+        }
       }
     },
+
     async uploadPatientDocument(patientId, file) {
       await authReady;
       if (!currentProfile || !["master", "recepcao"].includes(currentProfile.role)) {
