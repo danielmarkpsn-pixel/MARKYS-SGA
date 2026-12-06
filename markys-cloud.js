@@ -135,7 +135,7 @@
       let active = true;
       let channel = null;
       authReady.then(async profile => {
-        if (!active || !profile || !["master", "recepcao", "profissional"].includes(profile.role)) return;
+        if (!active || !profile || !["master", "recepcao", "profissional", "financeiro", "administrador"].includes(profile.role)) return;
         const { data: sessionData } = await client.auth.getSession();
         if (sessionData && sessionData.session && client.realtime && typeof client.realtime.setAuth === "function") {
           await client.realtime.setAuth(sessionData.session.access_token);
