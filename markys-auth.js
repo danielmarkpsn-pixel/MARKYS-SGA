@@ -32,6 +32,15 @@
     root.classList.remove("markys-sga-auth-checking", "markys-auth-checking");
   }
 
+  function showModuleDenied() {
+    if (overlay) overlay.remove();
+    overlay = document.createElement("div");
+    overlay.className = "markys-sga-auth-overlay";
+    overlay.innerHTML = '<section class="markys-sga-auth-card" role="alertdialog" aria-modal="true"><img src="/markys-sga.svg" alt="MARKYS SGA" class="markys-sga-auth-logo"><h1>ACESSO RESTRITO</h1><p>USUÁRIO SEM ACESSO AO MÓDULO</p><button type="button" class="markys-sga-auth-submit" id="markys-sga-denied-close">VOLTAR</button></section>';
+    document.body.appendChild(overlay);
+    overlay.querySelector("#markys-sga-denied-close").addEventListener("click", () => overlay.remove());
+  }
+
   function showPasswordSetup(message) {
     if (overlay) overlay.remove();
     overlay = document.createElement("div");
@@ -183,14 +192,15 @@
     toolbar.setAttribute("aria-label", "Ações da sessão");
     toolbar.style.cssText = "position:fixed;right:14px;bottom:14px;z-index:9998;display:flex;align-items:center;justify-content:flex-end;gap:8px;flex-wrap:wrap;max-width:calc(100vw - 28px)";
     document.body.appendChild(toolbar);
-    if (profile && ["master", "financeiro", "administrador"].includes(profile.role) && !publicMode && !financeMode && !document.getElementById("markys-sga-finance")) {
-      const financeButton = document.createElement("a");
-      financeButton.id = "markys-sga-finance";
-      financeButton.href = "/financeiro.html";
-      financeButton.textContent = "Financeiro";
-      financeButton.setAttribute("aria-label", "Abrir módulo Financeiro");
-      financeButton.style.cssText = "position:static;border:0;border-radius:9px;padding:9px 12px;background:#173b73;color:#fff;text-decoration:none;font:700 11px Segoe UI,Arial,sans-serif;box-shadow:0 4px 16px #0002;cursor:pointer;white-space:nowrap";
-      toolbar.appendChild(financeButton);
+    const financeNav = document.getElementById("markys-sga-finance");
+    if (financeNav) {
+      financeNav.hidden = !(profile && !publicMode);
+      financeNav.addEventListener("click", event => {
+        if (!profile || !["master", "financeiro", "administrador"].includes(profile.role)) {
+          event.preventDefault();
+          showModuleDenied();
+        }
+      });
     }
     if (profile && profile.role === "master" && !publicMode && !document.getElementById("markys-sga-admin-logins")) {
       const adminButton = document.createElement("a");
@@ -276,7 +286,7 @@
       return false;
     }
     if (financeMode && !["master", "financeiro", "administrador"].includes(profile.role)) {
-      showAccessMessage("Acesso restrito ao Master e aos usuários com perfil Financeiro.");
+      showModuleDenied();
       return false;
     }
     if (professionalMode && !["master", "profissional", "administrador"].includes(profile.role)) {
