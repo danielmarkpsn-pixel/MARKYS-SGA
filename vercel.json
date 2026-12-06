@@ -1,6 +1,14 @@
 {
   "rewrites": [
     {
+      "source": "/sala",
+      "destination": "/sala/index.html"
+    },
+    {
+      "source": "/sala/",
+      "destination": "/sala/index.html"
+    },
+    {
       "source": "/consultorio",
       "destination": "/consultorio.html"
     },
