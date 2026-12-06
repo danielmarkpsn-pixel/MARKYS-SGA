@@ -182,6 +182,36 @@ html.markys-sga-auth-checking body{visibility:hidden}
 .markys-sga-auth-message{min-height:18px;margin-top:12px;color:#b42332;font-size:12px;line-height:1.4}
 </style>
 <script>(function(){const h=location.hostname.toLowerCase();window.MARKYS_LOCAL_MODE=location.protocol==="file:"||h==="localhost"||h==="127.0.0.1"||h==="::1"||/^10\./.test(h)||/^192\.168\./.test(h)||/^172\.(1[6-9]|2\d|3[01])\./.test(h)||h.endsWith(".local");if(!window.MARKYS_LOCAL_MODE)document.documentElement.classList.add("markys-sga-auth-checking");})();</script>
+<style id="markys-favmed-video-parity">
+/* Réplica da navegação observada no FAVMED OFICIAL: menu acompanha a página, sem rolagem/posição sticky própria. */
+.reception-layout:not(.panel-open),
+.reception-layout.panel-open{
+  grid-template-columns:minmax(250px,270px) minmax(0,1fr)!important;
+}
+.reception-sidebar{
+  position:static!important;
+  top:auto!important;
+  align-self:start!important;
+  max-height:none!important;
+  height:auto!important;
+  overflow:visible!important;
+  padding:16px!important;
+}
+.reception-nav{gap:8px!important;margin:14px 0 20px!important}
+.reception-nav-btn{
+  min-height:44px!important;
+  padding:10px 12px!important;
+  font-size:12.5px!important;
+  line-height:1.3!important;
+}
+.reception-nav-btn span{font-size:12.5px!important;line-height:1.25!important}
+.reception-nav-icon{width:22px!important;height:22px!important;max-width:22px!important;max-height:22px!important;flex-basis:22px!important}
+@media(max-width:760px){
+  .reception-layout:not(.panel-open),.reception-layout.panel-open{grid-template-columns:1fr!important}
+  .reception-sidebar{position:static!important;max-height:none!important;overflow:visible!important}
+  .reception-nav{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+}
+</style>
 </head>
 <body>
 <header>
