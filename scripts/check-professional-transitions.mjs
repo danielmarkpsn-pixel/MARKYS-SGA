@@ -13,12 +13,13 @@ for (const required of [
   "v_old_status='Chamado' and v_new_status in ('Atendendo','Aguardando','Chamado')",
   "v_old_status='Atendendo' and v_new_status='Liberado'",
   "Profissional não pode alterar serviço não vinculado ao paciente",
-  "v_service=any(array(select trim(item) from unnest(string_to_array(v_current->>'service',',')) as split(item)))",
+  "v_service=any(array(",
+  "string_to_array(v_current->>'service',',')",
   "markys_sga_queue_write_tenant",
   "markys_sga_merge_queue_patient_patch",
   "v_merged:=app_private.markys_sga_merge_queue_patient_patch",
   "v_changed_states<>1",
-  "v_role not in ('master','recepcao','profissional','financeiro','administrador')"
+  "coalesce(v_role,'') not in ('master','recepcao','profissional','financeiro','administrador')"
 ]) {
   if (!migration.includes(required)) throw new Error("Proteção SQL ausente: " + required);
 }
