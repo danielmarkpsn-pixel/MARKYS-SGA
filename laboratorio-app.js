@@ -207,7 +207,7 @@ async function team(){
  setView("EQUIPE E RESPONSÁVEIS","USUÁRIOS DO LABORATÓRIO E RESPONSABILIDADE TÉCNICA");
  const p=panel("VINCULAR PROFISSIONAL","MASTER E ADMINISTRADOR DEFINEM QUEM PODE VALIDAR E LIBERAR.");
  if(["master","administrador"].includes(currentProfile.role)){
-  const [pw,profile]=field("PERFIL DO SISTEMA","select");try{const people=await rows(db.from("profiles").select("id,display_name,role").eq("active",true).eq("clinic_id",currentClinicId).in("role",["laboratorio","administrador"]).order("display_name"));people.forEach(x=>profile.append(node("option",{value:x.id,text:x.display_name+" · "+x.role})));}catch(e){err(p,e)}
+  const [pw,profile]=field("PERFIL DO SISTEMA","select");try{const people=await rows(db.from("profiles").select("id,display_name,role").eq("active",true).eq("clinic_id",currentClinicId).in("role",["laboratorio","administrador"]).order("display_name"));if(currentProfile.role==="master")people.unshift({id:currentUser.id,display_name:currentProfile.display_name||"Master",role:"master"});people.forEach(x=>profile.append(node("option",{value:x.id,text:x.display_name+" · "+x.role})));}catch(e){err(p,e)}
   const [tw,title]=field("CARGO / FUNÇÃO","text","Biomédico, técnico...");
   const [rw,reg]=field("REGISTRO PROFISSIONAL","text","CRBM, CRF...");
   const [dw,resp]=field("RESPONSÁVEL TÉCNICO","select");resp.append(node("option",{value:"false",text:"Não"}),node("option",{value:"true",text:"Sim"}));
