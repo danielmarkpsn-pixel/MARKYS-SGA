@@ -327,7 +327,7 @@
       overlay = null;
     }
     cloud.resolveAuth(profile);
-    await renderClinicIdentity(profile);
+    renderClinicIdentity(profile).catch(error => console.warn("Identificação da clínica:", error));
     renderAppFooter();
     if (!financeMode) await cloud.readQueue({ publicMode });
     addLogoutButton();
@@ -359,10 +359,7 @@
   }
 
   client.auth.onAuthStateChange((event) => {
-    if (event === "SIGNED_OUT") {
-      if (location.pathname !== "/") location.replace("/?login=1");
-      else location.reload();
-    }
+    if (event === "SIGNED_OUT") location.reload();
   });
 
   validateSession().catch(error => {
