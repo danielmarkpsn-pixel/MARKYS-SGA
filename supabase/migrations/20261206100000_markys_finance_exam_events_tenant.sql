@@ -94,7 +94,7 @@ begin
         loop
           v_unit:=null;
           select (x.value->>'unit_amount')::numeric into v_unit
-          from jsonb_array_elements(coalesce(v_patient->'examPriceSnapshot','[]'::jsonb)) x(value)
+          from jsonb_array_elements(coalesce(v_patient->'examPriceSnapshot','[]'::jsonb)) with ordinality x(value,ordinality)
           where lower(btrim(x.value->>'exam_name'))=lower(btrim(v_exam))
           order by x.ordinality limit 1;
           if v_unit is null then
@@ -127,7 +127,7 @@ begin
       loop
         v_unit:=null;
         select (x.value->>'unit_amount')::numeric into v_unit
-        from jsonb_array_elements(coalesce(v_patient->'examPriceSnapshot','[]'::jsonb)) x(value)
+        from jsonb_array_elements(coalesce(v_patient->'examPriceSnapshot','[]'::jsonb)) with ordinality x(value,ordinality)
         where lower(btrim(x.value->>'exam_name'))=lower(btrim(v_exam))
         order by x.ordinality limit 1;
         if v_unit is null then
