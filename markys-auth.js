@@ -252,9 +252,8 @@
       return;
     }
     label.textContent = "CLÍNICA: carregando...";
-    const { data, error } = await client.rpc("markys_current_clinic_context");
-    const clinic = Array.isArray(data) ? data[0] : data;
-    label.textContent = !error && clinic && clinic.name ? "CLÍNICA: " + clinic.name : "CLÍNICA NÃO IDENTIFICADA";
+    const { data, error } = await client.from("markys_clinics").select("name").eq("id", profile.clinic_id).maybeSingle();
+    label.textContent = !error && data && data.name ? "CLÍNICA: " + data.name : "CLÍNICA NÃO IDENTIFICADA";
   }
 
 
