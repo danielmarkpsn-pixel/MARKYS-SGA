@@ -27,8 +27,8 @@ input, textarea, select { text-transform: none !important; }
 
 /* RECEPÇÃO: MENU LATERAL E PAINEL AMPLO */
 .reception-layout{max-width:none;grid-template-columns:minmax(230px,17%) minmax(0,1fr);gap:18px;align-items:stretch}
-.reception-sidebar{position:sticky;top:14px;align-self:start;padding:17px;min-width:0}
-.reception-nav{display:grid;gap:8px;margin:14px 0 20px}
+.reception-sidebar{position:sticky;top:14px;align-self:start;padding:17px;min-width:0;max-height:calc(100vh - 28px);overflow-y:auto}
+.reception-nav{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;margin:14px 0 20px}
 .reception-nav-btn{width:100%;text-align:left;border:1px solid #d5e0e6;background:#f7fafc;color:#263f4b;border-radius:10px;padding:13px 12px;font:750 13px "Segoe UI",Arial;cursor:pointer;transition:background .15s,border-color .15s,color .15s}
 .reception-nav-btn:hover{border-color:#9db7d1;background:#edf4fc}
 .reception-nav-btn.active{background:#102a56;color:#fff;border-color:#102a56;box-shadow:0 4px 12px #102a5620}
@@ -62,7 +62,7 @@ input, textarea, select { text-transform: none !important; }
 .reception-sidebar .footnote{margin-top:16px}
 .reception-main .queuehead{margin-bottom:16px}
 @media(max-width:1000px){.reception-layout{grid-template-columns:210px minmax(0,1fr)}}
-@media(max-width:760px){.reception-layout{grid-template-columns:1fr}.reception-sidebar{position:static}.reception-nav{grid-template-columns:repeat(2,minmax(0,1fr))}.reception-nav-btn{font-size:12px;padding:11px 9px}.reception-workspace #patientForm>.reception-module[data-module="cadastro"] .module-content,.reception-workspace #editPatientModule .module-content{grid-template-columns:1fr}}
+@media(max-width:760px){.reception-layout{grid-template-columns:1fr}.reception-sidebar{position:static;max-height:none;overflow:visible}.reception-nav{grid-template-columns:repeat(2,minmax(0,1fr))}.reception-nav-btn{font-size:12px;padding:11px 9px}.reception-workspace #patientForm>.reception-module[data-module="cadastro"] .module-content,.reception-workspace #editPatientModule .module-content{grid-template-columns:1fr}}
 @media(max-width:480px){.reception-nav{grid-template-columns:1fr 1fr}.reception-workspace{padding:14px}}
 
 
@@ -189,7 +189,7 @@ html.markys-sga-auth-checking body{visibility:hidden}
  <div class="header-meta"><div class="datebox" id="today"></div><div class="header-credit">Desenvolvido por Daniel Marques</div></div>
 </header>
 <main>
- <section class="hero"><div><div class="eyebrow">Painel de atendimento</div><h2>Fila de espera</h2></div><div class="hero-actions"><button class="btn primary" id="openDisplay" type="button">▣ Abrir tela da sala de espera</button><a class="btn secondary" href="/consultorio.html" target="_blank" rel="noopener noreferrer" style="text-decoration:none;display:inline-block">Painel do profissional</a></div></section>
+ <section class="hero"><div><div class="eyebrow">Painel de atendimento</div><h2>Fila de espera</h2></div></section>
  <section class="public-screen" id="publicScreen"><div class="screen-label">MARKYS SGA · CHAMADAS</div><div class="screen-audio"><span id="publicVoiceStatus" role="status">Sinal sonoro de chamada ativo. A tela da sala não anuncia nomes por voz.</span></div><div class="public-split"><div class="call-board"><div class="called-display" id="calledDisplay"></div><div class="public-queue"><div class="screen-label">PRÓXIMOS NA FILA</div><div id="publicQueueList" class="public-queue-list"></div></div></div><aside class="media-panel browser-panel"><h3 class="media-title">▣ ÁREA DE VÍDEO DA SALA</h3><form id="browserForm" class="browser-controls"><input id="browserUrl" type="url" inputmode="url" autocomplete="url" placeholder="https://site.com.br" aria-label="Endereço do site" /><button class="btn secondary" type="submit">Abrir</button></form><div class="browser-actions"><button class="btn secondary" id="browserBack" type="button" aria-label="Voltar">←</button><button class="btn secondary" id="browserForward" type="button" aria-label="Avançar">→</button><button class="btn secondary" id="browserReload" type="button" aria-label="Atualizar">↻</button><button class="btn secondary" id="browserHome" type="button">Início</button><button class="btn secondary" id="browserFullscreen" type="button">Tela cheia</button></div><p class="media-help" id="browserHint">Esta área é independente da recepção. O espelhamento direto do Windows precisa ser iniciado no próprio Windows (Windows + K); uma página web não consegue receber o espelhamento do sistema. Você também pode abrir aqui um endereço de vídeo compatível com incorporação.</p><div id="youtubePlayer" class="media-frame browser-frame" style="display:none" aria-label="Reprodutor oficial do YouTube"></div><iframe id="browserFrame" class="media-frame browser-frame" title="Navegador da sala de espera" src="about:blank" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></aside></div><div class="screen-footer">Aguarde o anúncio por voz e dirija-se à sala indicada.</div></section>
  <section class="stats">
   <div class="stat"><span>Aguardando</span><strong id="waitingCount">0</strong></div>
@@ -199,16 +199,21 @@ html.markys-sga-auth-checking body{visibility:hidden}
  <div class="layout reception-layout">
   <aside class="panel reception-sidebar">
    <h3>Recepção</h3><p class="sub">Selecione uma função para abrir no painel de trabalho.</p>
-   <nav class="reception-nav" aria-label="Menu da recepção">
-    <button type="button" class="reception-nav-btn" data-open-module="cadastro"><img class="reception-nav-icon" src="CADASTRAR PACIENTE.png" alt=""><span>Cadastrar Paciente</span></button>
-    <button type="button" class="reception-nav-btn" data-open-module="tipo-exame"><img class="reception-nav-icon" src="TIPO DE EXAME.png" alt=""><span>Tipo de Exame</span></button>
-    <button type="button" class="reception-nav-btn" data-open-module="salas"><img class="reception-nav-icon" src="SALAS ATENDIMENTOS.png" alt=""><span>Salas / Atendimentos</span></button>
-    <button type="button" class="reception-nav-btn" data-open-module="exames"><img class="reception-nav-icon" src="EXAMES ESPECIFICOS.png" alt=""><span>Exames Específicos</span></button>
-    <button type="button" class="reception-nav-btn" data-open-module="editar"><img class="reception-nav-icon" src="EDITAR PACIENTES.png" alt=""><span>Editar Pacientes</span></button>
-    <button type="button" class="reception-nav-btn" data-open-module="dashboard"><img class="reception-nav-icon" src="FICHAS DASHBOARD.png" alt=""><span>Fichas / Dashboard</span></button>
-    <button type="button" class="reception-nav-btn" data-open-module="voice"><img class="reception-nav-icon" src="CHAMADOR DE VOZ.png" alt=""><span>Chamador de Voz</span></button>
-    <button type="button" class="reception-nav-btn" data-open-module="media"><img class="reception-nav-icon" src="MIDIA DA SALA.png" alt=""><span>Mídia da Sala</span></button><a id="markys-sga-finance" class="reception-nav-btn" href="/financeiro.html" hidden><img class="reception-nav-icon" src="https://raw.githubusercontent.com/danielmarkpsn-pixel/FAVMED-OFICIAL/migration/favmed-local-parity/FINANCEIRO.png" alt=""><span>Financeiro</span></a>
-   </nav>
+   <nav class="reception-nav" aria-label="Menu principal">
+     <button type="button" class="reception-nav-btn" data-open-module="cadastro"><img class="reception-nav-icon" src="CADASTRAR PACIENTE.png" alt=""><span>Cadastrar Paciente</span></button>
+     <button type="button" class="reception-nav-btn" data-open-module="tipo-exame"><img class="reception-nav-icon" src="TIPO DE EXAME.png" alt=""><span>Tipo de Exame</span></button>
+     <button type="button" class="reception-nav-btn" data-open-module="salas"><img class="reception-nav-icon" src="SALAS ATENDIMENTOS.png" alt=""><span>Salas / Atendimentos</span></button>
+     <button type="button" class="reception-nav-btn" data-open-module="exames"><img class="reception-nav-icon" src="EXAMES ESPECIFICOS.png" alt=""><span>Exames Específicos</span></button>
+     <button type="button" class="reception-nav-btn" data-open-module="editar"><img class="reception-nav-icon" src="EDITAR PACIENTES.png" alt=""><span>Editar Pacientes</span></button>
+     <button type="button" class="reception-nav-btn" data-open-module="dashboard"><img class="reception-nav-icon" src="FICHAS DASHBOARD.png" alt=""><span>Fichas / Dashboard</span></button>
+     <button type="button" class="reception-nav-btn" data-open-module="voice"><img class="reception-nav-icon" src="CHAMADOR DE VOZ.png" alt=""><span>Chamador de Voz</span></button>
+     <button type="button" class="reception-nav-btn" data-open-module="media"><img class="reception-nav-icon" src="MIDIA DA SALA.png" alt=""><span>Mídia da Sala</span></button>
+     <button type="button" class="reception-nav-btn" id="openDisplay"><img class="reception-nav-icon" src="SALA DE ESPERA.png" alt=""><span>Abrir tela da sala de espera</span></button>
+     <a class="reception-nav-btn" href="/consultorio.html"><img class="reception-nav-icon" src="PAINEL PROFISSIONAL.png" alt=""><span>Painel do profissional</span></a>
+     <a id="markys-sga-finance" class="reception-nav-btn" href="/financeiro.html" hidden><img class="reception-nav-icon" src="FINANCEIRO.png" alt=""><span>Financeiro</span></a>
+     <a id="markys-sga-admin-logins" class="reception-nav-btn" href="/admin-logins.html" hidden><img class="reception-nav-icon" src="ADMINISTRAR LOGINS.png" alt=""><span>Administrar Logins</span></a>
+     <button type="button" class="reception-nav-btn reception-logout-btn" id="markys-sga-logout" hidden><img class="reception-nav-icon" src="SAIR DA CONTA.png" alt=""><span>Sair da Conta</span></button>
+    </nav>
    
   
   </aside>
@@ -901,7 +906,7 @@ body{background-color:#f3f6fb!important;background-image:linear-gradient(0deg,#d
 .eyebrow{color:#173b73!important}.localtag{border-color:#b9cbed!important;background:#eaf2ff!important;color:#173b73!important}
 .reception-nav{gap:6px!important;margin:12px 0 16px!important}
 .reception-nav-btn{display:flex!important;align-items:center!important;gap:9px!important;text-align:left!important;padding:7px 9px!important;min-height:38px!important;border:1px solid #d5e0ec!important;border-radius:9px!important;background:#f7faff!important;color:#29415f!important;font-size:11.5px!important;font-weight:650!important;line-height:1.2!important;transition:background .15s,border-color .15s,color .15s,box-shadow .15s!important}
-.reception-nav-btn:hover{background:#edf4ff!important;border-color:#a9c2e4!important}
+.reception-nav-btn:hover{background:#edf4ff!important;border-color:#a9c2e4!important}.reception-logout-btn{margin-top:5px!important;border-color:#e2c5c8!important;background:#fff7f7!important;color:#9d1c27!important}.reception-logout-btn:hover{background:#ffeded!important}
 .reception-nav-btn.active{background:linear-gradient(0deg,#102a56,#24569a)!important;border-color:#173b73!important;color:#fff!important;box-shadow:0 4px 12px #173b7324!important}
 .reception-nav-icon{display:block!important;width:21px!important;height:21px!important;max-width:21px!important;max-height:21px!important;flex:0 0 21px!important;stroke:currentColor!important}
 .reception-nav-btn span{display:block!important;min-width:0!important;line-height:1.2!important;font-size:11.5px!important}
