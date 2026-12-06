@@ -383,3 +383,29 @@ grant execute on function public.lab_public_result_lookup(text,text) to anon,aut
 comment on table public.markys_patient_directory is 'Índice de leitura do cadastro da Recepção por clínica; sincronizado pela fila tenant do MARKYS SGA.';
 comment on table public.lab_orders is 'Solicitações laboratoriais isoladas por clínica (clinic_id).';
 comment on table public.lab_results is 'Resultados laboratoriais com validação técnica e liberação auditada por clínica.';
+
+-- O perfil Laboratório pode consultar a fila da sua clínica ao usar
+-- explicitamente "Voltar à Recepção"; o RPC de escrita continua bloqueado.
+create or replace function public.markys_sga_queue_get_tenant(p_clinic_id uuid default null)
+returns jsonb language plpgsql stable security definer set search_path=pg_catalog as $$
+declare v_clinic uuid;v_role text;v_day date:=app_private.markys_sga_local_day();v_queue jsonb;v_version bigint;
+begin
+ select p.role into v_role from public.profiles p where p.id=(select auth.uid()) and p.active=true;
+ if v_role not in ('master','recepcao','profissional','financeiro','administrador','laboratorio') then
+  raise exception 'Perfil sem permissão para fila' using errcode='42501';
+ end if;
+ v_clinic:=app_private.markys_sga_queue_clinic_for_user(p_clinic_id);
+ select q.queue,q.version into v_queue,v_version from app_private.markys_sga_queue_tenants q
+ where q.clinic_id=v_clinic and q.service_day=v_day;
+ return jsonb_build_object('queue',coalesce(v_queue,'[]'::jsonb),'version',coalesce(v_version,0),'clinic_id',v_clinic);
+end; $$;
+revoke all on function public.markys_sga_queue_get_tenant(uuid) from public,anon;
+grant execute on function public.markys_sga_queue_get_tenant(uuid) to authenticated;
+
+drop policy if exists markys_sga_staff_tenant_queue_broadcast_read on realtime.messages;
+create policy markys_sga_staff_tenant_queue_broadcast_read on realtime.messages for select to authenticated
+using ((select realtime.topic()) like 'markys-sga-queue-clinic-%' and exists(
+ select 1 from public.profiles p where p.id=(select auth.uid()) and p.active=true
+ and (p.role='master' or p.clinic_id::text=split_part((select realtime.topic()),'markys-sga-queue-clinic-',2))
+ and p.role=any(array['master','recepcao','profissional','financeiro','administrador','laboratorio']::text[])
+));
