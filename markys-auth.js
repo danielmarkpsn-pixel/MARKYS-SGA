@@ -190,10 +190,15 @@
     if (financeNav) {
       financeNav.hidden = !(profile && !publicMode);
       financeNav.addEventListener("click", event => {
+        event.preventDefault();
         if (!profile || !["master", "financeiro", "administrador"].includes(profile.role)) {
-          event.preventDefault();
           showModuleDenied();
+          return;
         }
+        // Abrir a tela explicitamente em nova aba, no próprio gesto do usuário.
+        const destination = new URL("/financeiro.html", location.origin).href;
+        const opened = window.open(destination, "_blank", "noopener");
+        if (!opened) alert("O navegador bloqueou a nova aba do Financeiro. Permita pop-ups para este site e tente novamente.");
       });
     }
     const adminButton = document.getElementById("markys-sga-admin-logins");
