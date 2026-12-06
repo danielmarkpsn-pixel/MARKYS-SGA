@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - main
+      - feature/finance-insurance-parity
     paths:
       - "index.html"
       - "consultorio.html"
@@ -63,6 +64,7 @@ jobs:
           node --check markys-auth.js
           node --check api/public-queue.js
           node --check scripts/check-security-basics.mjs
+          node --check scripts/check-favmed-parity.mjs
 
       - name: Validate HTML inline scripts and MARKYS routes
         run: |
@@ -100,6 +102,9 @@ jobs:
 
       - name: Professional queue transition regression checks
         run: node scripts/check-professional-transitions.mjs
+
+      - name: FAVMED functional parity guardrails
+        run: node scripts/check-favmed-parity.mjs
 
       - name: Security basics (segredos, senhas fixas, projeto Supabase, dependências, cabeçalhos)
         run: node scripts/check-security-basics.mjs
