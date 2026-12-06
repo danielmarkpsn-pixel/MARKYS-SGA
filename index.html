@@ -906,5 +906,23 @@ main{padding:15px clamp(12px,2.5vw,26px) 30px!important}
 .reception-control-panel[hidden]{display:none!important}
 .reception-control-panel .voicebox{margin:0!important}
 </style>
+
+<style id="restore-reception-sidebar-menu">
+/* Restaura e mantém visível o menu lateral da recepção. */
+.reception-layout{display:grid!important;grid-template-columns:minmax(250px,280px) minmax(0,1fr)!important;gap:18px!important;align-items:start!important}
+.reception-layout>.reception-sidebar{display:block!important;visibility:visible!important;opacity:1!important;position:sticky!important;top:14px!important;align-self:start!important;width:100%!important;min-width:0!important;height:auto!important;max-height:none!important;overflow:visible!important}
+.reception-sidebar .reception-nav{display:grid!important;grid-template-columns:1fr!important;gap:9px!important;width:100%!important;visibility:visible!important}
+.reception-sidebar .reception-nav-btn{display:flex!important;visibility:visible!important;opacity:1!important;align-items:center!important;justify-content:flex-start!important;width:100%!important;min-height:52px!important;height:auto!important;padding:12px 13px!important;gap:11px!important;white-space:normal!important;font-size:13px!important;line-height:1.3!important}
+.reception-sidebar .reception-nav-icon{display:block!important;visibility:visible!important;opacity:1!important;width:25px!important;height:25px!important;max-width:25px!important;max-height:25px!important;flex:0 0 25px!important;object-fit:contain!important}
+.reception-sidebar .reception-nav-btn span{display:block!important;visibility:visible!important;opacity:1!important;flex:1 1 auto!important;min-width:0!important;font-size:13px!important;line-height:1.3!important}
+@media(max-width:760px){
+ .reception-layout,.reception-layout.panel-open,.reception-layout:not(.panel-open){grid-template-columns:1fr!important}
+ .reception-layout>.reception-sidebar{position:static!important}
+ .reception-sidebar .reception-nav{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+ .reception-sidebar .reception-nav-btn{min-height:48px!important;padding:9px!important;font-size:12px!important}
+ .reception-sidebar .reception-nav-btn span{font-size:12px!important}
+ .reception-sidebar .reception-nav-icon{width:22px!important;height:22px!important;flex-basis:22px!important}
+}
+</style>
 </body>
 </html>
