@@ -291,16 +291,11 @@
       if (publicMode) {
         const clinicSlug = (new URLSearchParams(location.search).get("clinic") || "clinica-principal").trim();
         const response = await fetch("/api/public-queue?clinic=" + encodeURIComponent(clinicSlug), {
-          method: "GET",
-          cache: "no-store",
-          credentials: "same-origin"
+          method: "GET", cache: "no-store", credentials: "same-origin"
         });
         if (!response.ok) {
           let message = "Não foi possível carregar as chamadas públicas.";
-          try {
-            const body = await response.json();
-            if (body && body.error) message = body.error;
-          } catch (_) {}
+          try { const body = await response.json(); if (body && body.error) message = body.error; } catch (_) {}
           throw new Error(message);
         }
         data = await response.json();
@@ -311,12 +306,28 @@
           ? (currentProfile.clinic_id || "00000000-0000-4000-8000-000000000001")
           : currentProfile && currentProfile.clinic_id;
         if (!clinicId) throw new Error("Sua conta não está vinculada a uma clínica.");
+        let observedVersion = null;
+        try {
+          observedVersion = Number(await rpc("markys_sga_queue_get_tenant_version", { p_clinic_id: clinicId }));
+        } catch (error) {
+          if (!isMissingRpc(error)) throw error;
+        }
+        if (Number.isFinite(observedVersion) && Array.isArray(lastQueueSnapshot) &&
+            observedVersion === lastQueueSnapshotVersion && queueWritesInProgress === 0 && !queueSnapshotNeedsRefresh) {
+          queueVersion = Math.max(queueVersion, observedVersion);
+          return await hydratePatientDocuments(cloneQueueSnapshot(lastQueueSnapshot));
+        }
         data = await rpc("markys_sga_queue_get_tenant", { p_clinic_id: clinicId });
       }
-      queueVersion = Number(data && data.version || 0);
+      queueVersion = Math.max(queueVersion, Number(data && data.version || 0));
       const queue = Array.isArray(data && data.queue) ? data.queue : [];
       if (!publicMode && readSequence === queueReadSequence && queueWritesInProgress === 0) {
         lastQueueSnapshot = cloneQueueSnapshot(queue);
+        lastQueueSnapshotVersion = Number(data && data.version || 0);
+        queueSnapshotNeedsRefresh = false;
+        for (const version of localQueueWriteVersions) {
+          if (version <= lastQueueSnapshotVersion) localQueueWriteVersions.delete(version);
+        }
       }
       return publicMode ? queue : await hydratePatientDocuments(queue);
     },
