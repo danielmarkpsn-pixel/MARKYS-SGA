@@ -46,7 +46,7 @@ input, textarea, select { text-transform: none !important; }
 <form id="create-form">
 <div><label for="display-name">Nome do usuário</label><input id="display-name" name="display_name" maxlength="120" required></div>
 <div><label for="email">E-mail</label><input id="email" name="email" type="email" maxlength="254" required></div>
-<div><label for="role">Função</label><select id="role" name="role" required><option value="">Selecione a função</option><option value="recepcao">Recepção</option><option value="profissional">Profissional</option><option value="financeiro">Financeiro</option><option value="administrador">Administrador</option></select></div>
+<div><label for="role">Função</label><select id="role" name="role" required><option value="">Selecione a função</option><option value="recepcao">Recepção</option><option value="profissional">Profissional</option><option value="financeiro">Financeiro</option><option value="laboratorio">Laboratório</option><option value="administrador">Administrador</option></select></div>
 <div><label for="user-clinic">Clínica</label><select id="user-clinic" name="clinic_id" required><option value="">Carregando clínicas…</option></select></div>
 <button class="btn" id="create-button" type="submit">Criar login</button>
 </form>
@@ -86,7 +86,7 @@ async function adminCall(body){
  return data;
 }
 function roleLabel(role){
- return role==="recepcao"?"Recepção":role==="profissional"?"Profissional":role==="financeiro"?"Financeiro":role==="administrador"?"Administrador":role==="master"?"Master":role==="sala"?"Sala (legado)":role||"—";
+ return role==="recepcao"?"Recepção":role==="profissional"?"Profissional":role==="financeiro"?"Financeiro":role==="laboratorio"?"Laboratório":role==="administrador"?"Administrador":role==="master"?"Master":role==="sala"?"Sala (legado)":role||"—";
 }
 function renderUsers(users){
  if(!users.length){usersContainer.textContent="Nenhum login cadastrado.";return;}
@@ -197,7 +197,7 @@ form.addEventListener("submit",async event=>{
  event.preventDefault();createButton.disabled=true;createButton.textContent="Enviando convite…";showMessage("");
  try{
   const selectedRole=form.elements.role.value;
-  if(!["recepcao","profissional","financeiro","administrador"].includes(selectedRole))throw new Error("Selecione Recepção, Profissional, Financeiro ou Administrador.");
+  if(!["recepcao","profissional","financeiro","laboratorio","administrador"].includes(selectedRole))throw new Error("Selecione Recepção, Profissional, Financeiro, Laboratório ou Administrador.");
   const clinicId=form.elements.clinic_id.value;
   if(!clinicId)throw new Error("Selecione a clínica do usuário.");
   const data=await adminCall({action:"create_user",display_name:form.elements.display_name.value.trim(),email:form.elements.email.value.trim(),role:selectedRole,clinic_id:clinicId});
