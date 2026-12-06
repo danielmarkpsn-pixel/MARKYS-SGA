@@ -337,6 +337,10 @@ function notify(msg){const el=$("toast");el.textContent=msg;el.classList.add("sh
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
 let ROOM_SERVICES={"Sala 1":"RX","Sala 2":"Coleta / laboratório","Sala 3":"Audiometria","Sala 4":"Exames complementares"};
 let insuranceCatalog=[],insurancePriceCatalog=[],receptionServiceCatalog=[];
+function receptionInsuranceParts(value){const raw=String(value||"").trim(),match=raw.match(/\s*[-–—]\s*/),payer=match?raw.slice(0,match.index).trim():raw;return /^ENGEMED\.AM$/i.test(payer)?"ENGEMED":payer;}
+function receptionInsuranceKey(value){return receptionInsuranceParts(value).toLocaleLowerCase("pt-BR").normalize("NFD").replace(/[\u0300-\u036f]/g,"");}
+function uniqueReceptionInsurances(){const groups=new Map();insuranceCatalog.forEach(item=>{const name=receptionInsuranceParts(item.name),key=receptionInsuranceKey(name);if(!key)return;if(!groups.has(key))groups.set(key,{name,items:[]});groups.get(key).items.push(item);});return [...groups.values()].map(g=>({...g,primary:g.items[0]})).sort((a,b)=>a.name.localeCompare(b.name,"pt-BR"));}
+function receptionInsuranceIdsFor(id){const item=insuranceCatalog.find(x=>x.id===id);if(!item)return [id];const key=receptionInsuranceKey(item.name);return insuranceCatalog.filter(x=>receptionInsuranceKey(x.name)===key).map(x=>x.id);}
 function renderExamRoomGroups(selectedByRoom,checkboxName){
  const selected=selectedByRoom&&typeof selectedByRoom==="object"?selectedByRoom:{};
  const groups={};
@@ -380,13 +384,15 @@ async function loadInsuranceCatalog(){
  try{await window.MARKYS_AUTH_READY;const client=window.MARKYS_CLOUD.client;
   const [a,b]=await Promise.all([client.from("markys_insurances").select("id,name").eq("active",true).order("name"),client.from("markys_insurance_exam_prices").select("insurance_id,exam_name,amount").eq("active",true)]);
   if(a.error)throw a.error;if(b.error)throw b.error;insuranceCatalog=a.data||[];insurancePriceCatalog=b.data||[];
-  const select=$("patientInsurance"),current=select.value;select.innerHTML='<option value="">Selecione o convênio</option><option value="particular">Particular / sem convênio</option>'+insuranceCatalog.map(x=>'<option value="'+esc(x.id)+'">'+esc(x.name)+'</option>').join("");if(current)select.value=current;
+  const groups=uniqueReceptionInsurances(),select=$("patientInsurance"),current=select.value,selectedGroup=groups.find(g=>g.items.some(x=>x.id===current));
+  select.innerHTML='<option value="">Selecione o convênio</option><option value="particular">Particular / sem convênio</option>'+groups.map(g=>'<option value="'+esc(g.primary.id)+'">'+esc(g.name)+'</option>').join("");
+  if(selectedGroup)select.value=selectedGroup.primary.id;else if(current==="particular")select.value=current;
  }catch(e){$("insurancePricePreview").textContent="Não foi possível carregar os convênios. Atualize a página ou verifique a conexão.";}
 }
 function updateInsurancePricePreview(){
  const id=$("patientInsurance").value,selected=Array.from(document.querySelectorAll('input[name="examCatalogChoice"]:checked')).map(x=>x.value);
  if(!id||id==="particular"){$("insurancePricePreview").textContent=id==="particular"?"Atendimento particular: sem tabela de convênio.":"Selecione o convênio para consultar a tabela de valores.";return;}
- const rows=selected.map(name=>({name,price:insurancePriceCatalog.find(x=>x.insurance_id===id&&x.exam_name.toLocaleLowerCase("pt-BR")===name.toLocaleLowerCase("pt-BR"))}));
+ const insuranceIds=receptionInsuranceIdsFor(id),rows=selected.map(name=>({name,price:insurancePriceCatalog.find(x=>insuranceIds.includes(x.insurance_id)&&x.exam_name.toLocaleLowerCase("pt-BR")===name.toLocaleLowerCase("pt-BR"))}));
  const missing=rows.filter(x=>!x.price),total=rows.filter(x=>x.price).reduce((s,x)=>s+Number(x.price.amount),0);
  $("insurancePricePreview").textContent=rows.length?("Estimativa dos exames selecionados: "+new Intl.NumberFormat("pt-BR",{style:"currency",currency:"BRL"}).format(total)+(missing.length?" · "+missing.length+" exame(s) sem valor cadastrado":"")):"Selecione os exames para visualizar a estimativa.";
 }
