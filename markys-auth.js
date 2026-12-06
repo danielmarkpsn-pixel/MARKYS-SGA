@@ -185,13 +185,7 @@
   }
 
   function addLogoutButton() {
-    if (document.getElementById("markys-sga-logout")) return;
     const profile = cloud.profile;
-    const toolbar = document.createElement("nav");
-    toolbar.id = "markys-sga-session-actions";
-    toolbar.setAttribute("aria-label", "Ações da sessão");
-    toolbar.style.cssText = "position:fixed;right:14px;bottom:14px;z-index:9998;display:flex;align-items:center;justify-content:flex-end;gap:8px;flex-wrap:wrap;max-width:calc(100vw - 28px)";
-    document.body.appendChild(toolbar);
     const financeNav = document.getElementById("markys-sga-finance");
     if (financeNav) {
       financeNav.hidden = !(profile && !publicMode);
@@ -202,61 +196,59 @@
         }
       });
     }
-    if (profile && profile.role === "master" && !publicMode && !document.getElementById("markys-sga-admin-logins")) {
-      const adminButton = document.createElement("a");
-      adminButton.id = "markys-sga-admin-logins";
-      adminButton.href = "/admin-logins.html";
-      adminButton.textContent = "Administrar logins";
-      adminButton.setAttribute("aria-label", "Abrir administração de logins");
-      adminButton.style.cssText = "position:static;border:0;border-radius:9px;padding:9px 12px;background:#087f8c;color:#fff;text-decoration:none;font:700 11px Segoe UI,Arial,sans-serif;box-shadow:0 4px 16px #0002;cursor:pointer;white-space:nowrap";
-      toolbar.appendChild(adminButton);
-    }
-    const button = document.createElement("button");
-    button.id = "markys-sga-logout";
-    button.type = "button";
-    button.textContent = "Sair da conta";
-    button.setAttribute("aria-label", "Sair da conta");
-    button.style.cssText = "position:static;border:0;border-radius:9px;padding:9px 12px;background:#20313a;color:#fff;font:700 11px Segoe UI,Arial,sans-serif;box-shadow:0 4px 16px #0002;cursor:pointer;white-space:nowrap";
-    button.addEventListener("click", async () => {
-      button.disabled = true;
-      button.textContent = "Saindo...";
-      try {
-        const { error } = await client.auth.signOut({ scope: "local" });
-        if (error) throw error;
-        // Always leave the protected module after logout. The reception page
-        // is the canonical entry point and will display the login overlay.
-        location.replace("/");
-      } catch (error) {
-        button.disabled = false;
-        button.textContent = "Sair da conta";
-        alert("Não foi possível encerrar a sessão: " + (error.message || "tente novamente."));
-      }
-    });
-    toolbar.appendChild(button);
-  }
+    const adminButton = document.getElementById("markys-sga-admin-logins");
+    if (adminButton) adminButton.hidden = !(profile && profile.role === "master" && !publicMode);
 
+    const bindLogout = button => {
+      if (!button || button.dataset.logoutBound === "1") return;
+      button.dataset.logoutBound = "1";
+      button.addEventListener("click", async () => {
+        button.disabled = true;
+        const label = button.querySelector("span");
+        if (label) label.textContent = "Saindo da Conta...";
+        else button.textContent = "Saindo da Conta...";
+        try {
+          const { error } = await client.auth.signOut({ scope: "local" });
+          if (error) throw error;
+          location.replace("/");
+        } catch (error) {
+          button.disabled = false;
+          if (label) label.textContent = "Sair da Conta";
+          else button.textContent = "Sair da Conta";
+          alert("Não foi possível encerrar a sessão: " + (error.message || "tente novamente."));
+        }
+      });
+    };
 
-  async function renderClinicIdentity(profile) {
-    if (publicMode || localMode) return;
-    const brandInfo = document.querySelector("header .brand > div");
-    if (!brandInfo) return;
-    let label = document.getElementById("markys-active-clinic");
-    if (!label) {
-      label = document.createElement("span");
-      label.id = "markys-active-clinic";
-      label.style.cssText = "display:block;margin-top:5px;color:#173b73;font-size:11px;font-weight:750;letter-spacing:.25px;line-height:1.3";
-      brandInfo.appendChild(label);
-    }
-    if (!profile || !profile.clinic_id) {
-      label.textContent = profile && profile.role === "master" ? "ACESSO MASTER" : "CLÍNICA NÃO IDENTIFICADA";
+    const sidebarLogout = document.getElementById("markys-sga-logout");
+    if (sidebarLogout) {
+      sidebarLogout.hidden = !(profile && !publicMode);
+      bindLogout(sidebarLogout);
       return;
     }
-    label.textContent = "CLÍNICA: carregando...";
-    const { data, error } = await client.from("markys_clinics").select("name").eq("id", profile.clinic_id).maybeSingle();
-    label.textContent = !error && data && data.name ? "CLÍNICA: " + data.name : "CLÍNICA NÃO IDENTIFICADA";
+
+    if (document.getElementById("markys-sga-logout-floating")) return;
+    const toolbar = document.createElement("nav");
+    toolbar.id = "markys-sga-session-actions";
+    toolbar.setAttribute("aria-label", "Ações da sessão");
+    toolbar.style.cssText = "position:fixed;right:14px;bottom:14px;z-index:9998;display:flex;align-items:center;justify-content:flex-end;gap:8px;flex-wrap:wrap;max-width:calc(100vw - 28px)";
+    document.body.appendChild(toolbar);
+    if (profile && profile.role === "master" && !publicMode) {
+      const link = document.createElement("a");
+      link.id = "markys-sga-admin-logins-floating";
+      link.href = "/admin-logins.html";
+      link.textContent = "Administrar logins";
+      link.style.cssText = "border:0;border-radius:9px;padding:9px 12px;background:#087f8c;color:#fff;text-decoration:none;font:700 11px Segoe UI,Arial,sans-serif;cursor:pointer;white-space:nowrap";
+      toolbar.appendChild(link);
+    }
+    const button = document.createElement("button");
+    button.id = "markys-sga-logout-floating";
+    button.type = "button";
+    button.textContent = "Sair da conta";
+    button.style.cssText = "border:0;border-radius:9px;padding:9px 12px;background:#20313a;color:#fff;font:700 11px Segoe UI,Arial,sans-serif;cursor:pointer;white-space:nowrap";
+    toolbar.appendChild(button);
+    bindLogout(button);
   }
-
-
   function renderAppFooter() {
     let footer = document.getElementById("markys-app-footer");
     if (!footer) {
