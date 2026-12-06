@@ -409,3 +409,20 @@ using ((select realtime.topic()) like 'markys-sga-queue-clinic-%' and exists(
  and (p.role='master' or p.clinic_id::text=split_part((select realtime.topic()),'markys-sga-queue-clinic-',2))
  and p.role=any(array['master','recepcao','profissional','financeiro','administrador','laboratorio']::text[])
 ));
+
+-- Expõe somente o contexto da clínica vinculada à sessão atual.
+-- A tabela markys_clinics continua inacessível diretamente aos usuários comuns.
+create or replace function public.markys_current_clinic_context()
+returns table(id uuid,name text,slug text)
+language sql
+stable
+security definer
+set search_path=''
+as $$
+ select c.id,c.name,c.slug
+ from public.markys_clinics c
+ where c.id=(select private.current_markys_clinic_id()) and c.active is true
+   and exists(select 1 from public.profiles p where p.id=(select auth.uid()) and p.active is true)
+$$;
+revoke all on function public.markys_current_clinic_context() from public,anon;
+grant execute on function public.markys_current_clinic_context() to authenticated;
