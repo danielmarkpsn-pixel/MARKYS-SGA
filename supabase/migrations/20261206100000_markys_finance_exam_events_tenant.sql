@@ -32,8 +32,11 @@ grant select on public.markys_finance_exam_events to authenticated;
 drop policy if exists markys_finance_exam_events_read_finance on public.markys_finance_exam_events;
 create policy markys_finance_exam_events_read_finance on public.markys_finance_exam_events
 for select to authenticated
-using(clinic_id=(select private.current_markys_clinic_id())
- and (select private.current_active_role())=any(array['master','financeiro','administrador']::text[]));
+using(exists(
+ select 1 from public.profiles p
+ where p.id=(select auth.uid()) and p.active is true
+  and (p.role='master' or (p.role in ('financeiro','administrador') and p.clinic_id=markys_finance_exam_events.clinic_id))
+));
 
 create or replace function app_private.capture_markys_finance_events_from_queue(
   p_clinic_id uuid,p_day date,p_queue jsonb
@@ -193,12 +196,13 @@ stable
 security invoker
 set search_path=pg_catalog,public,private
 as $function$
-declare v_role text;v_rows jsonb;
+declare v_role text;v_clinic_id uuid;v_rows jsonb;
 begin
  if p_from is null or p_to is null or p_from>p_to or p_to-p_from>730 then
   raise exception 'Período inválido. Informe até 731 dias.' using errcode='22023';
  end if;
- v_role:=private.current_active_role();
+ select p.role,p.clinic_id into v_role,v_clinic_id
+ from public.profiles p where p.id=(select auth.uid()) and p.active is true;
  if v_role not in ('master','financeiro','administrador') then
   raise exception 'Acesso não autorizado ao relatório financeiro.' using errcode='42501';
  end if;
@@ -233,7 +237,7 @@ begin
    and lower(btrim(pr.exam_name))=lower(btrim(e.exam_name))
   order by (pr.insurance_id=coalesce(e.insurance_id,matched_insurance.id)) desc,pr.updated_at desc limit 1
  ) price on true
- where e.clinic_id=(select private.current_markys_clinic_id())
+ where (v_role='master' or e.clinic_id=v_clinic_id)
   and e.service_day between p_from and p_to
   and (p_insurance_id is null or coalesce(e.insurance_id,matched_insurance.id)=p_insurance_id);
  return v_rows;
