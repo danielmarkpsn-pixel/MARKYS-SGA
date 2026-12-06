@@ -208,9 +208,8 @@
         if (label) label.textContent = "Saindo da Conta...";
         else button.textContent = "Saindo da Conta...";
         try {
-          const { error } = await client.auth.signOut({ scope: "local" });
+          const { error } = await client.auth.signOut();
           if (error) throw error;
-          location.replace("/?login=1");
         } catch (error) {
           button.disabled = false;
           if (label) label.textContent = "Sair da Conta";
