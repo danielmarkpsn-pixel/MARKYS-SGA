@@ -30,7 +30,7 @@ function corsHeaders(origin = productionAppUrl) {
   };
 }
 
-const allowedRoles = new Set(["recepcao", "profissional", "sala", "financeiro", "laboratorio", "administrador"]);
+const allowedRoles = new Set(["recepcao", "profissional", "sala", "financeiro", "administrador"]);
 
 function json(body: unknown, status = 200, origin = productionAppUrl) {
   return new Response(JSON.stringify(body), {
