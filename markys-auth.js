@@ -193,6 +193,8 @@
     toolbar.style.cssText = "position:fixed;right:14px;bottom:14px;z-index:9998;display:flex;align-items:center;justify-content:flex-end;gap:8px;flex-wrap:wrap;max-width:calc(100vw - 28px)";
     document.body.appendChild(toolbar);
     const financeNav = document.getElementById("markys-sga-finance");
+    const labNav = document.getElementById("markys-sga-laboratorio");
+    if (labNav) labNav.hidden = !(profile && !publicMode && ["master", "administrador", "laboratorio"].includes(profile.role));
     if (financeNav) {
       financeNav.hidden = !(profile && !publicMode);
       financeNav.addEventListener("click", event => {
@@ -296,6 +298,14 @@
     if (publicMode && !["master", "recepcao", "profissional", "financeiro", "administrador"].includes(profile.role)) {
       showAccessMessage("Abra esta tela pelo botão disponível na recepção. Esta conta não tem permissão para exibir as chamadas.");
       return false;
+    }
+    const requestedReceptionReturn = new URLSearchParams(location.search).get("retorno") === "recepcao";
+    if (profile.role === "laboratorio" && !requestedReceptionReturn) {
+      location.replace("/laboratorio.html");
+      return false;
+    }
+    if (profile.role === "laboratorio" && requestedReceptionReturn) {
+      document.body.classList.add("markys-lab-return");
     }
     if (profile.role === "profissional" && !professionalMode && !publicMode) {
       location.replace("/consultorio.html");
