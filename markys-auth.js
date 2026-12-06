@@ -178,18 +178,31 @@
   function addLogoutButton() {
     if (document.getElementById("markys-sga-logout")) return;
     const profile = cloud.profile;
-    const toolbar = document.createElement("nav");
-    toolbar.id = "markys-sga-session-actions";
-    toolbar.setAttribute("aria-label", "Ações da sessão");
-    toolbar.style.cssText = "position:fixed;right:14px;bottom:14px;z-index:9998;display:flex;align-items:center;justify-content:flex-end;gap:8px;flex-wrap:wrap;max-width:calc(100vw - 28px)";
-    document.body.appendChild(toolbar);
+    const receptionNav = document.querySelector(".reception-nav");
+    const toolbar = receptionNav || document.createElement("nav");
+    toolbar.id = receptionNav ? "reception-nav-session-items" : "markys-sga-session-actions";
+    toolbar.setAttribute("aria-label", receptionNav ? "Menu principal" : "Ações da sessão");
+    if (!receptionNav) {
+      toolbar.style.cssText = "position:fixed;right:14px;bottom:14px;z-index:9998;display:flex;align-items:center;justify-content:flex-end;gap:8px;flex-wrap:wrap;max-width:calc(100vw - 28px)";
+      document.body.appendChild(toolbar);
+    }
+    const addMenuIcon = (element, imageUrl, label) => {
+      if (!receptionNav) return;
+      element.classList.add("reception-nav-btn");
+      element.style.cssText = "text-decoration:none;display:flex;align-items:center;gap:9px";
+      element.innerHTML = '<img class="reception-nav-icon" src="' + imageUrl + '" alt=""><span>' + label + '</span>';
+    };
     if (profile && ["master", "financeiro", "administrador"].includes(profile.role) && !publicMode && !financeMode && !document.getElementById("markys-sga-finance")) {
       const financeButton = document.createElement("a");
       financeButton.id = "markys-sga-finance";
       financeButton.href = "/financeiro.html";
       financeButton.textContent = "Financeiro";
       financeButton.setAttribute("aria-label", "Abrir módulo Financeiro");
-      financeButton.style.cssText = "position:static;border:0;border-radius:9px;padding:9px 12px;background:#173b73;color:#fff;text-decoration:none;font:700 11px Segoe UI,Arial,sans-serif;box-shadow:0 4px 16px #0002;cursor:pointer;white-space:nowrap";
+      if (receptionNav) {
+        addMenuIcon(financeButton, "https://favmed.vercel.app/FINANCEIRO.png", "Financeiro");
+      } else {
+        financeButton.style.cssText = "position:static;border:0;border-radius:9px;padding:9px 12px;background:#173b73;color:#fff;text-decoration:none;font:700 11px Segoe UI,Arial,sans-serif;box-shadow:0 4px 16px #0002;cursor:pointer;white-space:nowrap";
+      }
       toolbar.appendChild(financeButton);
     }
     if (profile && profile.role === "master" && !publicMode && !document.getElementById("markys-sga-admin-logins")) {
@@ -198,7 +211,11 @@
       adminButton.href = "/admin-logins.html";
       adminButton.textContent = "Administrar logins";
       adminButton.setAttribute("aria-label", "Abrir administração de logins");
-      adminButton.style.cssText = "position:static;border:0;border-radius:9px;padding:9px 12px;background:#087f8c;color:#fff;text-decoration:none;font:700 11px Segoe UI,Arial,sans-serif;box-shadow:0 4px 16px #0002;cursor:pointer;white-space:nowrap";
+      if (receptionNav) {
+        addMenuIcon(adminButton, "https://favmed.vercel.app/ADMINISTRAR%20LOGINS.png", "Administrar Logins");
+      } else {
+        adminButton.style.cssText = "position:static;border:0;border-radius:9px;padding:9px 12px;background:#087f8c;color:#fff;text-decoration:none;font:700 11px Segoe UI,Arial,sans-serif;box-shadow:0 4px 16px #0002;cursor:pointer;white-space:nowrap";
+      }
       toolbar.appendChild(adminButton);
     }
     const button = document.createElement("button");
@@ -206,10 +223,14 @@
     button.type = "button";
     button.textContent = "Sair da conta";
     button.setAttribute("aria-label", "Sair da conta");
-    button.style.cssText = "position:static;border:0;border-radius:9px;padding:9px 12px;background:#20313a;color:#fff;font:700 11px Segoe UI,Arial,sans-serif;box-shadow:0 4px 16px #0002;cursor:pointer;white-space:nowrap";
+    if (receptionNav) {
+      addMenuIcon(button, "https://favmed.vercel.app/SAIR%20DA%20CONTA.png", "Sair da Conta");
+    } else {
+      button.style.cssText = "position:static;border:0;border-radius:9px;padding:9px 12px;background:#20313a;color:#fff;font:700 11px Segoe UI,Arial,sans-serif;box-shadow:0 4px 16px #0002;cursor:pointer;white-space:nowrap";
+    }
     button.addEventListener("click", async () => {
       button.disabled = true;
-      button.textContent = "Saindo...";
+      if (!receptionNav) button.textContent = "Saindo...";
       try {
         const { error } = await client.auth.signOut({ scope: "local" });
         if (error) throw error;
@@ -218,7 +239,7 @@
         location.replace("/");
       } catch (error) {
         button.disabled = false;
-        button.textContent = "Sair da conta";
+        if (!receptionNav) button.textContent = "Sair da conta";
         alert("Não foi possível encerrar a sessão: " + (error.message || "tente novamente."));
       }
     });
