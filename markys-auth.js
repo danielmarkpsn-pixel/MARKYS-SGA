@@ -260,6 +260,35 @@
     footer.style.cssText = "display:block;width:100%;margin:22px auto 16px;padding:12px 16px;text-align:center;color:#718096;font:600 11px Segoe UI,Arial,sans-serif;letter-spacing:.25px;border-top:1px solid #dce5e9;background:rgba(255,255,255,.55);text-transform:none";
   }
 
+  async function renderClinicIdentity(profile) {
+    const header = document.querySelector("body > header");
+    if (!header) return;
+    let identity = document.getElementById("markys-clinic-identity");
+    if (!identity) {
+      identity = document.createElement("div");
+      identity.id = "markys-clinic-identity";
+      identity.setAttribute("aria-live", "polite");
+      identity.style.cssText = "display:inline-flex;align-items:center;justify-content:center;margin:8px 12px;padding:7px 12px;border:1px solid #dce5e9;border-radius:999px;background:#f4f7fb;color:#102a56;font:800 11px Segoe UI,Arial,sans-serif;letter-spacing:.35px";
+      header.appendChild(identity);
+    }
+    if (profile && profile.role === "master") {
+      identity.textContent = "ACESSO MASTER";
+      return;
+    }
+    const clinicId = profile && profile.clinic_id;
+    if (!clinicId) {
+      identity.textContent = "CLÍNICA NÃO IDENTIFICADA";
+      return;
+    }
+    try {
+      const { data, error } = await client.from("markys_clinics").select("name").eq("id", clinicId).maybeSingle();
+      identity.textContent = !error && data && data.name ? "CLÍNICA: " + data.name : "CLÍNICA";
+    } catch (error) {
+      console.warn("Não foi possível carregar a identificação da clínica:", error);
+      identity.textContent = "CLÍNICA";
+    }
+  }
+
   async function validateSession() {
     const { data, error } = await client.auth.getUser();
     if (error || !data.user) {
