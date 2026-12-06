@@ -152,7 +152,7 @@ create table if not exists public.lab_exams (
   active boolean not null default true,created_by uuid references auth.users(id),
   created_at timestamptz not null default now(),updated_at timestamptz not null default now(),
   unique(clinic_id,id),
-  foreign key(clinic_id,department_id) references public.lab_departments(clinic_id,id) on delete set null
+  foreign key(clinic_id,department_id) references public.lab_departments(clinic_id,id) on delete restrict
 );
 create unique index if not exists lab_exams_clinic_code_uq on public.lab_exams(clinic_id,code) where code is not null;
 create unique index if not exists lab_exams_clinic_name_uq on public.lab_exams(clinic_id,lower(name));
@@ -214,7 +214,7 @@ create table if not exists public.lab_processing_events (
   order_item_id uuid not null,department_id uuid,status text not null check(status in ('received','in_progress','completed','blocked','repeated')),
   notes text,performed_by uuid references auth.users(id),performed_at timestamptz not null default now(),created_at timestamptz not null default now(),
   foreign key(clinic_id,order_item_id) references public.lab_order_items(clinic_id,id) on delete cascade,
-  foreign key(clinic_id,department_id) references public.lab_departments(clinic_id,id) on delete set null
+  foreign key(clinic_id,department_id) references public.lab_departments(clinic_id,id) on delete restrict
 );
 create index if not exists lab_processing_item_idx on public.lab_processing_events(clinic_id,order_item_id,performed_at desc);
 
@@ -227,7 +227,7 @@ create table if not exists public.lab_results (
   entered_by uuid references auth.users(id),entered_at timestamptz,validated_by uuid references auth.users(id),validated_at timestamptz,
   released_by uuid references auth.users(id),released_at timestamptz,report_path text,notes text,
   created_at timestamptz not null default now(),updated_at timestamptz not null default now(),
-  unique(clinic_id,order_item_id),
+  unique(clinic_id,order_item_id),unique(clinic_id,id),
   foreign key(clinic_id,order_item_id) references public.lab_order_items(clinic_id,id) on delete cascade,
   check(reference_min is null or reference_max is null or reference_min<=reference_max),
   check(status not in ('validated','released','amended') or (validated_by is not null and validated_at is not null)),
