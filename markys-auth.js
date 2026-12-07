@@ -319,9 +319,17 @@
     cloud.resolveAuth(profile);
     await renderClinicIdentity(profile);
     renderAppFooter();
-    if (!financeMode) await cloud.readQueue({ publicMode });
+    // Render session navigation before queue loading so a queue/network error
+    // cannot hide Master actions such as Financeiro and Administração de Logins.
     addLogoutButton();
     root.classList.remove("markys-sga-auth-checking", "markys-auth-checking");
+    if (!financeMode) {
+      try {
+        await cloud.readQueue({ publicMode });
+      } catch (queueError) {
+        console.error("[MARKYS SGA] Falha ao carregar a fila inicial:", queueError);
+      }
+    }
     return true;
   }
 
