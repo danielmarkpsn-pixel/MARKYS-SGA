@@ -244,11 +244,11 @@ html.markys-sga-auth-checking body{visibility:hidden}
         <div class="edit-data-grid">
           <div class="field"><label for="editPatientSelect">PACIENTE</label><select id="editPatientSelect"><option value="">Selecione um paciente</option></select></div>
           <div class="field"><label for="editPatientName">NOME DO PACIENTE</label><input id="editPatientName" maxlength="120" required></div>
+          <div class="field"><label for="editCompany">EMPRESA</label><input id="editCompany" maxlength="160" placeholder="Empresa onde trabalha"></div>
           <div class="field"><label for="editCpf">CPF</label><input id="editCpf" maxlength="14"></div>
           <div class="field"><label for="editBirth">DATA DE NASCIMENTO</label><input id="editBirth" type="date"></div>
           <div class="field"><label for="editInsurance">CONVÊNIO</label><input id="editInsurance" maxlength="100"></div>
           <div class="field"><label for="editJob">FUNÇÃO</label><input id="editJob" maxlength="100"></div>
-          <div class="field"><label for="editCompany">EMPRESA</label><input id="editCompany" maxlength="160"></div>
           <div class="field edit-pdf-field"><label for="editPatientPdf">ADICIONAR / SUBSTITUIR PDF DO PACIENTE</label><input id="editPatientPdf" type="file" accept="application/pdf,.pdf"><p class="sub" style="margin:6px 0 0">Opcional, até 50 MB online (10 MB no modo local).</p></div>
         </div>
         <details class="edit-section" id="editExamTypesModule" open>
@@ -256,6 +256,7 @@ html.markys-sga-auth-checking body{visibility:hidden}
           <div class="edit-section-content">
             <div class="field"><label>TIPO DE EXAME / ATENDIMENTO *</label><div class="service-options edit-exam-type-options">
               <label class="service-option"><input type="checkbox" name="editExamTypes" value="Admissional"> Admissional</label>
+              <label class="service-option"><input type="checkbox" name="editExamTypes" value="Concurso"> Concurso</label>
               <label class="service-option"><input type="checkbox" name="editExamTypes" value="Consulta Ocupacional"> Consulta Ocupacional</label>
               <label class="service-option"><input type="checkbox" name="editExamTypes" value="Demissional"> Demissional</label>
               <label class="service-option"><input type="checkbox" name="editExamTypes" value="Exames"> Exames</label>
